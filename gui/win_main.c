@@ -315,7 +315,10 @@ void layout(void)
         place(ID_PREVIEW, cx, top, cwid, prev_h);
     }
     int by = H - ctrl_h;
-    place(ID_TIME, cx, by, cwid, trim_h);
+    /* ліворуч від стрічки — «Грати» / «Пауза» */
+    int pbw = dpi_scale(44);
+    place(ID_PLAY, cx, by, pbw, trim_h);
+    place(ID_TIME, cx + pbw + dpi_scale(4), by, cwid - pbw - dpi_scale(4), trim_h);
     by += trim_h + m;
     place(ID_TELEMETRY, cx, by, cwid - dpi_scale(140), row);
     place(ID_TIME_LABEL, cx + cwid - dpi_scale(136), by, dpi_scale(136), row);
@@ -857,6 +860,7 @@ static void create_tips(void)
     tip_add(ctl(ID_PFULL), S_TIP_SIZES);
     tip_add(ctl(ID_SIZE_MB), S_TIP_CUSTOM);
     tip_add(ctl(ID_SHOT), S_TIP_SHOT);
+    tip_add(ctl(ID_PLAY), S_TIP_PLAY);
     tip_add(ctl(ID_MASK_BLUR), S_TIP_MASK_BLUR);
     tip_add(ctl(ID_MASK_EDIT), S_TIP_MASK);
     tip_add(ctl(ID_ADD_FILES), S_TIP_ADD_FILES);
@@ -933,6 +937,7 @@ static void create_controls(void)
     add_ctrl(-1, WC_BUTTONW, S_FAST_OSD, BS_AUTOCHECKBOX | WS_TABSTOP, ID_FAST_OSD, 0, 0, 1, 1);
     add_ctrl(-1, WC_BUTTONW, S_MASK_BLUR, BS_AUTOCHECKBOX | WS_TABSTOP, ID_MASK_BLUR, 0, 0, 1, 1);
     add_ctrl(-1, WC_BUTTONW, S_SHOT, PUSH, ID_SHOT, 0, 0, 1, 1);
+    set_kind(add_ctrl(-1, WC_BUTTONW, S_COUNT, PUSH, ID_PLAY, 0, 0, 1, 1), CTRL_PLAY);
     set_kind(add_ctrl(-1, WC_STATICW, S_COUNT, SS_RIGHT | SS_CENTERIMAGE | SS_ENDELLIPSIS, ID_INFO, 0, 0, 1, 1),
              CTRL_DIM);
     SendMessageW(GetDlgItem(h, ID_MASK_EDIT), BM_SETCHECK, g_app.mask_edit ? BST_CHECKED : BST_UNCHECKED, 0);
@@ -1069,6 +1074,9 @@ static void on_command(HWND h, WPARAM wp, LPARAM lp)
     case ID_RANGE_START: set_range(0); return;
     case ID_RANGE_END:   set_range(1); return;
     case ID_RANGE_CLEAR: set_range(2); return;
+    case ID_PLAY:
+        preview_play_toggle();
+        return;
     case ID_SHOT:
         preview_screenshot();
         return;
@@ -1204,6 +1212,13 @@ static int handle_hotkey(HWND h, const MSG *m)
     if (ctrl && k == VK_OEM_COMMA) { setwnd_show(); return 1; }
     if (hotkey_blocked(m->hwnd)) return 0;
     switch (k) {
+    case VK_SPACE: {   /* грати / пауза (на кнопці чи прапорці пробіл лишається їхнім) */
+        wchar_t cls[32] = L"";
+        GetClassNameW(m->hwnd, cls, 32);
+        if (!_wcsicmp(cls, L"Button")) return 0;
+        preview_play_toggle();
+        return 1;
+    }
     case 'I': press(h, ID_RANGE_START); return 1;   /* як у відеоредакторах */
     case 'O': press(h, ID_RANGE_END); return 1;
     case 'X': press(h, ID_RANGE_CLEAR); return 1;
@@ -1549,6 +1564,11 @@ static void on_timer(void)
     }
     /* автоперевірка оновлень — трохи згодом після запуску (не в тестових запусках) */
     if (g_app.ticks == 120 && !g_app.shot_path && !g_app.autostart) update_auto();   /* через ~30 с */
+    if (g_app.play_demo && g_app.ticks == 6) {
+        g_app.play_demo = 0;
+        preview_seek(0);
+        preview_play(1);
+    }
     if (g_app.eye_demo && g_app.ticks == 5 && wsosd_batch_count(g_app.batch) > 1) {
         g_app.eye_demo = 0;
         wsosd_batch_set_mask_on(g_app.batch, 1, 0);
@@ -1689,6 +1709,10 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         on_drop((HDROP)wp);
         return 0;
     case WM_TIMER:
+        if (wp == PLAY_TIMER_ID) {
+            preview_play_tick();
+            return 0;
+        }
         on_timer();
         return 0;
     case WM_APP_THUMBS:
@@ -1782,7 +1806,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
         else if (!strcmp(a, "--fast-osd")) g_app.fast_osd = 1;
         else if (!strcmp(a, "--blur-demo")) { g_app.mask_edit = 1; g_app.blur_demo = 1; }   /* для перевірки */
         else if (!strcmp(a, "--shot-demo")) g_app.shot_demo = 1;
-        else if (!strcmp(a, "--eye-demo")) g_app.eye_demo = 1;   /* для перевірки: друге «око» закрите */
+        else if (!strcmp(a, "--eye-demo")) g_app.eye_demo = 1;
+        else if (!strcmp(a, "--play-demo")) g_app.play_demo = 1;   /* для перевірки: увімкнути відтворення */   /* для перевірки: друге «око» закрите */
         else if (!strcmp(a, "--update-zip") && next) {   /* для перевірок: встановити оновлення з архіву */
             exit(update_install_local(next) ? 1 : 0);
         }

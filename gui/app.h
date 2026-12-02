@@ -33,7 +33,7 @@ enum {
     ID_JOBS, ID_JOBS_SPIN, ID_TOTAL, ID_START, ID_STATUS, ID_JOBS_LABEL,
 
     ID_PREVIEW = 200, ID_TIME, ID_TIME_LABEL, ID_MASK_EDIT, ID_MASK_CLEAR, ID_INFO,
-    ID_TELEMETRY, ID_RANGE_START, ID_RANGE_END, ID_RANGE_CLEAR, ID_RANGE_LABEL, ID_FAST_OSD, ID_SHOT, ID_MASK_BLUR,
+    ID_TELEMETRY, ID_RANGE_START, ID_RANGE_END, ID_RANGE_CLEAR, ID_RANGE_LABEL, ID_FAST_OSD, ID_SHOT, ID_MASK_BLUR, ID_PLAY,
 
     ID_SET_LANG = 320, ID_SET_THEME,   /* вікно налаштувань */
     ID_GEAR = 300, ID_FONT, ID_FONT_FILE, ID_FONT_FOLDER, ID_FONT_LABEL,
@@ -102,6 +102,8 @@ enum { THEME_SYSTEM = 0, THEME_LIGHT = 1, THEME_DARK = 2 };
 #define CTRL_TOPTAB_ON 10   /* активна вкладка верхньої панелі  */
 #define CTRL_HOME 11        /* «Головна» верхньої панелі        */
 #define CTRL_HOME_ON 12     /* «Головна» активна (зелена)       */
+#define PLAY_TIMER_ID 7702 /* таймер відтворення перегляду */
+#define CTRL_PLAY 13        /* «Грати»/«Пауза» біля стрічки     */
 #define TOPBAR_H 42         /* висота верхньої панелі, DIP      */
 #define PANEL_W 520         /* ширина панелі налаштувань, DIP   */
 #define CTRL_DIM 0x10       /* приглушений текст (підказки)     */
@@ -170,6 +172,7 @@ typedef struct {
     int autostart, shot_after_done, shot_tab, ticks;
     int shot_demo;
     int blur_demo;
+    int play_demo;
     int mask_off;         /* у вибраного файлу комірки вимкнені */
     int eye_demo;
     int menu_demo;            /* відкрити контекстне меню черги (для знімка) */
@@ -234,6 +237,10 @@ void preview_request(void);               /* налаштування або ч�
 void preview_release(void);
 void preview_screenshot(void);
 void preview_toast(const char *u8);
+void preview_play(int on);                /* відтворення перегляду: 1 — грати, 0 — пауза */
+void preview_play_toggle(void);
+int  preview_playing(void);
+void preview_play_tick(void);             /* крок відтворення (таймер головного вікна) */
 void mask_load(int index);                /* win_main.c: маска вибраного файлу -> g_app.s.mask */
 void mask_store(void);                    /* комірки змінено: «око» вибраного файлу — увімкнути */
 int  mask_any(void);

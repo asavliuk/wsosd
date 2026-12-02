@@ -290,6 +290,40 @@ void theme_draw_button(const DRAWITEMSTRUCT *di, int on_panel)
     HGDIOBJ of = SelectObject(dc, g_app.font);
     SetBkMode(dc, TRANSPARENT);
 
+    if (kind == CTRL_PLAY) {
+        /* «Грати» — трикутник; під час відтворення «Пауза» — дві смужки */
+        COLORREF bg = pressed ? mix(g_theme.btn, g_theme.text, 30) : (focus ? mix(g_theme.btn, g_theme.text, 12) : g_theme.btn);
+        if (disabled) bg = g_theme.btn;
+        fill(dc, &r, base);
+        HBRUSH bb = CreateSolidBrush(bg);
+        HPEN bp = CreatePen(PS_SOLID, 1, g_theme.border);
+        HGDIOBJ ob = SelectObject(dc, bb), op = SelectObject(dc, bp);
+        RoundRect(dc, r.left, r.top, r.right, r.bottom, dpi_scale(8), dpi_scale(8));
+        SelectObject(dc, ob);
+        SelectObject(dc, op);
+        DeleteObject(bb);
+        DeleteObject(bp);
+        COLORREF fg = disabled ? g_theme.text_dim : g_theme.text;
+        int cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, s = dpi_scale(9);
+        HBRUSH ib = CreateSolidBrush(fg);
+        HPEN ip = CreatePen(PS_SOLID, 1, fg);
+        ob = SelectObject(dc, ib);
+        op = SelectObject(dc, ip);
+        if (preview_playing()) {
+            int bw = dpi_scale(4), gap = dpi_scale(3);
+            Rectangle(dc, cx - gap - bw, cy - s, cx - gap, cy + s);
+            Rectangle(dc, cx + gap, cy - s, cx + gap + bw, cy + s);
+        } else {
+            POINT tri[3] = {{cx - s * 2 / 3, cy - s}, {cx - s * 2 / 3, cy + s}, {cx + s, cy}};
+            Polygon(dc, tri, 3);
+        }
+        SelectObject(dc, ob);
+        SelectObject(dc, op);
+        DeleteObject(ib);
+        DeleteObject(ip);
+        SelectObject(dc, of);
+        return;
+    }
     if (kind == CTRL_HOME || kind == CTRL_HOME_ON || kind == CTRL_TOPTAB || kind == CTRL_TOPTAB_ON) {
         /* верхня смуга вкладок: значок + підпис; «Головна» — лише значок, активна — зелена */
         int on = kind == CTRL_HOME_ON || kind == CTRL_TOPTAB_ON, home = kind == CTRL_HOME || kind == CTRL_HOME_ON;

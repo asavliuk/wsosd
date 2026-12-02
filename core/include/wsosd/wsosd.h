@@ -12,8 +12,8 @@
 extern "C" {
 #endif
 
-#define WSOSD_VERSION_STRING "0.4.14"
-#define WSOSD_VERSION_STRING_W L"0.4.14"
+#define WSOSD_VERSION_STRING "0.4.15"
+#define WSOSD_VERSION_STRING_W L"0.4.15"
 #define WSOSD_APP_NAME "Walksnail OSD"
 #define WSOSD_AUTHOR "NFKIYVHX"
 

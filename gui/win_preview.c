@@ -42,6 +42,11 @@ typedef struct {
 static pv_state P;
 static double g_dur;           /* тривалість поточного відео (головний потік) */
 static double g_t;             /* поточний час повзунка */
+static int g_playing;          /* відтворення увімкнене */
+static double g_play_t0;       /* момент відео, з якого почали грати */
+static LARGE_INTEGER g_play_c0, g_qpf;   /* і відповідний момент годинника */
+static volatile LONG g_play_low;         /* під час відтворення — менша роздільність для швидкості */
+static volatile LONG g_view_h;           /* висота вікна перегляду, пікселі */
 static char g_info[256];
 
 /* рядок телеметрії SRT у момент t (для швидкого пошуку потрібного місця) */
@@ -100,6 +105,13 @@ static DWORD WINAPI worker(LPVOID arg)
         int fast = P.fast;
         s = P.s;
         LeaveCriticalSection(&P.cs);
+        /* під час відтворення рахуємо кадр лише до розміру вікна — так виходить плавно */
+        if (g_play_low && P.pv && g_view_h >= 240) {
+            int vw0, vh0;
+            wsosd_preview_size(P.pv, &vw0, &vh0);
+            int cur = s.out_height > 0 ? s.out_height : vh0;
+            if (g_view_h < cur) s.out_height = (int)g_view_h & ~1;
+        }
 
         err[0] = info[0] = 0;
         double dur = 0;
@@ -323,6 +335,7 @@ static void send_request(int new_source)
 
 void preview_select(int index)
 {
+    if (index != g_app.sel) preview_play(0);
     wsosd_batch_item it;
     memset(&it, 0, sizeof(it));
     if (index < 0 || !wsosd_batch_get(g_app.batch, index, &it)) index = -1;
@@ -367,10 +380,80 @@ static void update_time_label(void)
     set_text_u8(GetDlgItem(g_app.hwnd, ID_TIME_LABEL), b);
 }
 
+/* межі відтворення: відрізок вибраного файлу або все відео */
+static void play_bounds(double *a, double *b)
+{
+    wsosd_batch_item it;
+    *a = 0;
+    *b = g_dur;
+    if (g_app.sel >= 0 && wsosd_batch_get(g_app.batch, g_app.sel, &it)) {
+        if (it.start_s > 0) *a = it.start_s;
+        if (it.end_s > 0 && it.end_s < g_dur) *b = it.end_s;
+    }
+}
+
+static void play_rebase(void)
+{
+    g_play_t0 = g_t;
+    QueryPerformanceCounter(&g_play_c0);
+}
+
+int preview_playing(void) { return g_playing; }
+
+void preview_play(int on)
+{
+    if (on && (g_app.sel < 0 || g_dur <= 0)) on = 0;
+    if (on == g_playing) return;
+    g_playing = on;
+    if (on) {
+        double a, b;
+        play_bounds(&a, &b);
+        if (g_t < a || g_t >= b - 0.05) g_t = a;   /* із кінця — знову з початку відрізка */
+        if (!g_qpf.QuadPart) QueryPerformanceFrequency(&g_qpf);
+        play_rebase();
+        InterlockedExchange(&g_play_low, 1);
+        SetTimer(g_app.hwnd, PLAY_TIMER_ID, 15, NULL);
+    } else {
+        KillTimer(g_app.hwnd, PLAY_TIMER_ID);
+        InterlockedExchange(&g_play_low, 0);
+        preview_request();   /* на паузі — кадр у повній якості */
+    }
+    HWND btn = GetDlgItem(g_app.hwnd, ID_PLAY);
+    InvalidateRect(btn, NULL, FALSE);
+}
+
+void preview_play_toggle(void) { preview_play(!g_playing); }
+
+void preview_play_tick(void)
+{
+    if (!g_playing) return;
+    if (g_app.sel < 0 || g_dur <= 0) {
+        preview_play(0);
+        return;
+    }
+    LARGE_INTEGER c;
+    QueryPerformanceCounter(&c);
+    double a, b;
+    play_bounds(&a, &b);
+    double t = g_play_t0 + (double)(c.QuadPart - g_play_c0.QuadPart) / (double)g_qpf.QuadPart;
+    if (t >= b) {   /* дійшли до кінця відрізка — пауза на останньому кадрі */
+        g_t = b;
+        trim_set_time(g_t);
+        update_time_label();
+        preview_play(0);
+        return;
+    }
+    g_t = t;
+    trim_set_time(g_t);
+    update_time_label();
+    send_request(0);
+}
+
 void preview_seek(double t)
 {
     if (g_app.sel < 0 || g_dur <= 0) return;
     g_t = t < 0 ? 0 : (t > g_dur ? g_dur : t);
+    if (g_playing) play_rebase();
     update_time_label();
     preview_request();
 }
@@ -381,6 +464,7 @@ void preview_step(double seconds)
     g_t += seconds;
     if (g_t < 0) g_t = 0;
     if (g_t > g_dur) g_t = g_dur;
+    if (g_playing) play_rebase();
     trim_set_time(g_t);
     update_time_label();
     preview_request();
@@ -412,13 +496,14 @@ void preview_update_range(void)
     set_text_u8(lab, b);
     if (!trim_dragging()) trim_set(have ? g_dur : 0, g_t, cut ? it.start_s : 0, cut ? it.end_s : 0);
     for (int id = ID_RANGE_START; id <= ID_RANGE_CLEAR; id++) EnableWindow(GetDlgItem(g_app.hwnd, id), have);
+    EnableWindow(GetDlgItem(g_app.hwnd, ID_PLAY), have);
 }
 
 void preview_on_result(void)
 {
     EnterCriticalSection(&P.cs);
     g_dur = P.dur;
-    if (!trim_dragging()) g_t = P.shown_t;
+    if (!trim_dragging() && !g_playing) g_t = P.shown_t;   /* під час відтворення час веде годинник */
     snprintf(g_info, sizeof(g_info), "%s", P.err[0] ? P.err : P.info);
     char tele[256];
     snprintf(tele, sizeof(tele), "%s", g_app.sel >= 0 ? P.tele : "");
@@ -480,6 +565,7 @@ static void paint(HWND h)
     HDC dc = BeginPaint(h, &ps);
     RECT rc;
     GetClientRect(h, &rc);
+    InterlockedExchange(&g_view_h, rc.bottom);
     /* подвійна буферизація — без мерехтіння */
     HDC mdc = CreateCompatibleDC(dc);
     HBITMAP bmp = CreateCompatibleBitmap(dc, rc.right, rc.bottom);

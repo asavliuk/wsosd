@@ -448,9 +448,9 @@ void settings_create(void)
     LABEL(TAB_HELP, S_HK_TITLE, LX, y, 320);
     y += 26;
     /* дві багаторядкові колонки з однаковою кількістю рядків — клавіша | дія */
-    add_ctrl(TAB_HELP, WC_STATICW, S_HK_KEYS, SS_LEFT, ID_HK_KEYS, LX, y, 130, 19 * 15);
-    add_ctrl(TAB_HELP, WC_STATICW, S_HK_DESC, SS_LEFT, ID_HK_DESC, LX + 136, y, 360, 19 * 15);
-    y += 19 * 15 + 14;
+    add_ctrl(TAB_HELP, WC_STATICW, S_HK_KEYS, SS_LEFT, ID_HK_KEYS, LX, y, 130, 20 * 15);
+    add_ctrl(TAB_HELP, WC_STATICW, S_HK_DESC, SS_LEFT, ID_HK_DESC, LX + 136, y, 360, 20 * 15);
+    y += 20 * 15 + 14;
     LABEL(TAB_HELP, S_UPD_HEAD, LX, y, 320);
     y += 26;
     add_ctrl(TAB_HELP, WC_STATICW, S_COUNT, SS_LEFT | SS_CENTERIMAGE, 0, LX, y, 480, RH);
