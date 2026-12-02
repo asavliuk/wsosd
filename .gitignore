@@ -1,0 +1,8 @@
+build*/
+dist/
+*.o
+*.obj
+*.exe
+.vscode/
+.idea/
+build-deps-*/

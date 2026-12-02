@@ -1,0 +1,30 @@
+// Ресурси Windows: іконка, маніфест, відомості про версію.
+#include <windows.h>
+
+1 ICON "wsosd.ico"
+1 RT_MANIFEST "wsosd.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,4,14,0
+ PRODUCTVERSION 0,4,14,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "042204B0"
+    BEGIN
+      VALUE "FileDescription", "Walksnail OSD 0.4.14 — NFKIYVHX"
+      VALUE "FileVersion", "0.4.14"
+      VALUE "ProductName", "Walksnail OSD"
+      VALUE "CompanyName", "NFKIYVHX"
+      VALUE "LegalCopyright", "© 2026 NFKIYVHX"
+      VALUE "ProductVersion", "0.4.14"
+      VALUE "OriginalFilename", "wsosd-gui.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x422, 1200
+  END
+END
