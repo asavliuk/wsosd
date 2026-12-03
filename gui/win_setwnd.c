@@ -1,5 +1,5 @@
 /* Верхня панель вкладок (як у сучасних програмах): «Головна» і всі блоки налаштувань —
- * Кодування, Вихід, OSD, SRT, Лого, Заставки, Програма. Вибрана вкладка відкриває свою панель
+ * OSD, SRT, Лого, Заставки, Кодування, Вихід, Програма. Вибрана вкладка відкриває свою панель
  * ліворуч від перегляду; «Головна» (або повторний клік) ховає її. */
 #include "app.h"
 
@@ -7,13 +7,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const wsosd_str k_tab_names[N_VTABS] = {S_TAB_ENCODING, S_TAB_OUTPUT, S_TAB_OSD, S_TAB_SRT,
-                                               S_TAB_LOGO, S_TAB_INTRO, S_TAB_HELP};
+static const wsosd_str k_tab_names[N_VTABS] = {S_TAB_OSD, S_TAB_SRT, S_TAB_LOGO, S_TAB_INTRO,
+                                               S_TAB_ENCODING, S_TAB_OUTPUT, S_TAB_HELP};
 
 /* значки Segoe Fluent Icons / Segoe MDL2 Assets для кожної вкладки (індекс у k_vtabs) */
-static const wchar_t k_tab_glyph[N_VTABS] = {0xE714 /* відео */, 0xE8B7 /* папка */, 0xE709 /* літак */,
-                                             0xE7F0 /* субтитри */, 0xE91B /* зображення */,
-                                             0xE786 /* слайди */, 0xE946 /* інформація */};
+static const wchar_t k_tab_glyph[N_VTABS] = {0xE709 /* літак */, 0xE7F0 /* субтитри */, 0xE91B /* зображення */,
+                                             0xE786 /* слайди */, 0xE714 /* відео */, 0xE8B7 /* папка */,
+                                             0xE946 /* інформація */};
 
 /* значок кнопки верхньої панелі (0 — немає) */
 wchar_t topbar_glyph(int id)
@@ -90,5 +90,5 @@ int topbar_layout(int width)
 /* відкрити вкладку налаштувань (за замовчуванням — «Кодування») */
 void setwnd_show(void)
 {
-    settings_show_tab(g_app.cur_tab >= 0 ? g_app.cur_tab : TAB_ENCODING);
+    settings_show_tab(g_app.cur_tab >= 0 ? g_app.cur_tab : TAB_OSD);
 }

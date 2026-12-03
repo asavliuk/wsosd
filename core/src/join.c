@@ -53,7 +53,8 @@ typedef struct {
     int have_first;
 
     /* переходи між частинами */
-    int trans;                  /* WSOSD_TRANS_* (NONE — просто склейка) */
+    int trans;                  /* 1 — хоч одна межа має перехід */
+    int bnd[8];                 /* перехід між частинами i та i+1: WSOSD_TRANS_* */
     double T;                   /* тривалість переходу, с */
     const double *durs;         /* тривалості частин */
     int part, n_parts;
@@ -155,13 +156,18 @@ static void audio_silence(join_ctx *j, int64_t n)
 }
 
 /* гучність у точці t для переходу «через колір»: затихання в кінці частини й наростання на початку */
+static int is_color(int tr) { return tr == WSOSD_TRANS_BLACK || tr == WSOSD_TRANS_WHITE; }
+
+/* перехід на початку / в кінці поточної частини */
+static int tr_in(const join_ctx *j) { return j->part > 0 ? j->bnd[j->part - 1] : WSOSD_TRANS_NONE; }
+static int tr_out(const join_ctx *j) { return j->part < j->n_parts - 1 ? j->bnd[j->part] : WSOSD_TRANS_NONE; }
+
 static double fade_gain(const join_ctx *j, double t)
 {
-    if (j->trans != WSOSD_TRANS_BLACK && j->trans != WSOSD_TRANS_WHITE) return 1.0;
     double h = j->T / 2, g = 1.0;
-    if (j->part < j->n_parts - 1 && j->part_end > j->part_start && t > j->part_end - h)
+    if (is_color(tr_out(j)) && j->part_end > j->part_start && t > j->part_end - h)
         g = fmax(0.0, (j->part_end - t) / h);
-    if (j->part > 0 && t < j->part_start + h) g = fmin(g, fmax(0.0, (t - j->part_start) / h));
+    if (is_color(tr_in(j)) && t < j->part_start + h) g = fmin(g, fmax(0.0, (t - j->part_start) / h));
     return g;
 }
 
@@ -176,7 +182,7 @@ static void audio_push(join_ctx *j, float **d, int n)
         return;
     }
     int keep = n;
-    if (j->trans == WSOSD_TRANS_DISSOLVE && j->cut_slot >= 0) {
+    if (j->cut_slot >= 0) {
         /* усе після точки напливу — у хвіст, а не в чергу */
         int64_t cut = llround((double)j->cut_slot / av_q2d(j->fps) * JOIN_RATE);
         int64_t room = cut - j->samples_in;
@@ -367,15 +373,25 @@ static int emit_slot(join_ctx *j, int64_t s)
             if (av_frame_make_writable(j->tmp) < 0 || av_frame_copy(j->tmp, j->xa[k]) < 0) return -1;
             blend_frame(j->tmp, j->vf, (k + 1.0) / (j->nxa + 1.0), 0);
             out = j->tmp;
-        } else if (j->trans == WSOSD_TRANS_BLACK || j->trans == WSOSD_TRANS_WHITE) {
+        } else {
+            /* «через колір»: затемнення/засвітлення в кінці частини і поява на початку */
             double h = j->T / 2, a = 0;
-            if (j->part < j->n_parts - 1 && j->part_end > j->part_start && t > j->part_end - h)
+            int col = 16;
+            if (is_color(tr_out(j)) && j->part_end > j->part_start && t > j->part_end - h) {
                 a = (t - (j->part_end - h)) / h;
-            if (j->part > 0 && t < j->part_start + h) a = fmax(a, 1.0 - (t - j->part_start) / h);
+                col = tr_out(j) == WSOSD_TRANS_WHITE ? 235 : 16;
+            }
+            if (is_color(tr_in(j)) && t < j->part_start + h) {
+                double b = 1.0 - (t - j->part_start) / h;
+                if (b > a) {
+                    a = b;
+                    col = tr_in(j) == WSOSD_TRANS_WHITE ? 235 : 16;
+                }
+            }
             if (a > 0) {
                 if (a > 1) a = 1;
                 if (av_frame_make_writable(j->tmp) < 0 || av_frame_copy(j->tmp, j->vf) < 0) return -1;
-                blend_frame(j->tmp, NULL, a, j->trans == WSOSD_TRANS_WHITE ? 235 : 16);
+                blend_frame(j->tmp, NULL, a, col);
                 out = j->tmp;
             }
         }
@@ -400,7 +416,7 @@ static int join_part(join_ctx *j, const char *path)
     j->part_start = j->offset_s;
     j->part_end = dur > 0 ? j->offset_s + dur : 0;
     j->cut_slot = -1;
-    if (j->trans == WSOSD_TRANS_DISSOLVE && j->part < j->n_parts - 1 && dur > 2 * j->T &&
+    if (tr_out(j) == WSOSD_TRANS_DISSOLVE && dur > 2 * j->T &&
         j->durs[j->part + 1] > 2 * j->T)
         j->cut_slot = llround((j->offset_s + dur - j->T) * fpsd0);
     j->nxb = 0;
@@ -538,13 +554,17 @@ static int join_once(const char *const *inputs, int n, int main_idx, const char 
     j.last_slot = -1;
     j.total_s = total_s;
     j.t_start = wsosd_time_now();
-    j.trans = s->join_transition;
+    /* переходи: заставка на початку -> відео (join_transition), відео -> заставка в кінці
+       (join_transition_out) */
+    for (int i = 0; i < n - 1 && i < 8; i++)
+        j.bnd[i] = i < main_idx ? s->join_transition : s->join_transition_out;
+    j.trans = 0;
+    for (int i = 0; i < n - 1 && i < 8; i++) j.trans |= j.bnd[i] != WSOSD_TRANS_NONE;
     j.T = s->join_transition_s > 0.05f ? s->join_transition_s : 0.5;
     if (j.T > 3) j.T = 3;
     j.durs = durs;
     j.n_parts = n;
     j.cut_slot = -1;
-    (void)main_idx;
 
     int rc = -1;
     if (avformat_alloc_output_context2(&j.oc, NULL, NULL, out) < 0 || !j.oc) {

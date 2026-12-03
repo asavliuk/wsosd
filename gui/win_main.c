@@ -22,6 +22,19 @@ static int g_was_running;
 
 static const char *k_builtin[4] = {"builtin:auto", "builtin:betaflight", "builtin:inav", "builtin:ardupilot"};
 
+/* інші прошивки — у списку «Інша прошивка» (0 — не вибрано) */
+static const char *k_other_fc[][2] = {
+    {"", "—"},
+    {"builtin:fettec", "KISS / FETtec"},
+    {"builtin:px4", "PX4"},
+    {"builtin:emuflight", "EmuFlight"},
+    {"builtin:quicksilver", "Quicksilver"},
+    {"builtin:rotorflight", "Rotorflight"},
+    {"builtin:drehmflight", "dRehmFlight"},
+    {"builtin:librepilot", "LibrePilot / Tau Labs"},
+};
+#define N_OTHER_FC ((int)(sizeof(k_other_fc) / sizeof(k_other_fc[0])))
+
 /* підсвічує кнопку вибраного вбудованого шрифту (жодну — якщо вибрано свій файл) */
 static void update_font_buttons(void)
 {
@@ -29,6 +42,23 @@ static void update_font_buttons(void)
     for (int i = 0; i < 4; i++)
         if (!strcmp(g_app.font_path, k_builtin[i])) cur = i;
     if (cur >= 0) g_app.font_builtin = cur;
+    int other = 0;
+    for (int i = 1; i < N_OTHER_FC; i++)
+        if (!strcmp(g_app.font_path, k_other_fc[i][0])) other = i;
+    HWND oc = ctl(ID_FONT_OTHER);
+    if (oc) {
+        g_app.updating_ui++;
+        if (SendMessageW(oc, CB_GETCOUNT, 0, 0) != N_OTHER_FC) {
+            SendMessageW(oc, CB_RESETCONTENT, 0, 0);
+            for (int i = 0; i < N_OTHER_FC; i++) {
+                wchar_t *w = u8_to_w(k_other_fc[i][1]);
+                SendMessageW(oc, CB_ADDSTRING, 0, (LPARAM)w);
+                free(w);
+            }
+        }
+        SendMessageW(oc, CB_SETCURSEL, (WPARAM)other, 0);
+        g_app.updating_ui--;
+    }
     for (int i = 0; i < 4; i++)
         set_kind(ctl(ID_FONT_AUTO + i),
                  (i == cur ? CTRL_FONTBTN_ON : CTRL_FONTBTN) | ((LONG_PTR)i << CTRL_ICON_SHIFT));
@@ -219,7 +249,7 @@ static int g_top_h;         /* висота верхньої смуги вкла
 static RECT g_panel_rect;   /* рамка панелі налаштувань */
 static RECT g_comp_rect;   /* рамка навколо блоку «Стиснення» (малюється у WM_ERASEBKGND) */
 
-const int k_vtabs[N_VTABS] = {TAB_ENCODING, TAB_OUTPUT, TAB_OSD, TAB_SRT, TAB_LOGO, TAB_INTRO, TAB_HELP};
+const int k_vtabs[N_VTABS] = {TAB_OSD, TAB_SRT, TAB_LOGO, TAB_INTRO, TAB_ENCODING, TAB_OUTPUT, TAB_HELP};
 
 void layout(void)
 {
@@ -852,6 +882,7 @@ static void create_tips(void)
     SendMessageW(g_tip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 30000);
     tip_add(ctl(ID_TAB_HOME), S_TIP_HOME);
     tip_add(ctl(ID_TRANS), S_TIP_TRANS);
+    tip_add(ctl(ID_TRANS_OUT), S_TIP_TRANS);
     tip_add(ctl(ID_JOBS_LABEL), S_TIP_PARALLEL);
     tip_add(ctl(ID_JOBS), S_TIP_PARALLEL);
     tip_add(ctl(ID_FPS_LABEL), S_TIP_FPS);
@@ -881,6 +912,7 @@ static void create_tips(void)
     /* кнопки вікна налаштувань */
     tip_add(ctl(ID_FONT_AUTO), S_TIP_FONT_AUTO);
     for (int i = 1; i < 4; i++) tip_add(ctl(ID_FONT_AUTO + i), S_TIP_FONT_FC);
+    tip_add(ctl(ID_FONT_OTHER), S_TIP_FONT_OTHER);
     tip_add(ctl(ID_FONT_FILE), S_TIP_FONT_FILE);
     tip_add(ctl(ID_FONT_FOLDER), S_TIP_FONT_FOLDER);
     tip_add(ctl(ID_CENTER), S_TIP_CENTER);
@@ -1019,7 +1051,7 @@ static void on_command(HWND h, WPARAM wp, LPARAM lp)
             char q[256];
             snprintf(q, sizeof(q), T(S_ASK_REMOVE_CHECKED), nc);
             wchar_t *w = u8_to_w(q);
-            int r = MessageBoxW(h, w, L"Walksnail OSD", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2);
+            int r = MessageBoxW(h, w, L"UA_OSD", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2);
             free(w);
             if (r != IDYES) return;
             preview_select(-1);
@@ -1124,6 +1156,18 @@ static void on_command(HWND h, WPARAM wp, LPARAM lp)
         theme_apply(g_app.theme_mode);
         setwnd_texts();
         save_config();
+        return;
+    case ID_FONT_OTHER:
+        if (code == CBN_SELCHANGE && !g_app.updating_ui) {
+            int v = (int)SendMessageW(ctl(ID_FONT_OTHER), CB_GETCURSEL, 0, 0);
+            if (v > 0 && v < N_OTHER_FC) snprintf(g_app.font_path, sizeof(g_app.font_path), "%s", k_other_fc[v][0]);
+            else snprintf(g_app.font_path, sizeof(g_app.font_path), "%s", k_builtin[0]);
+            g_app.updating_ui++;
+            SetWindowTextW(ctl(ID_FONT), L"");
+            g_app.updating_ui--;
+            update_font_buttons();
+            preview_request();
+        }
         return;
     case ID_FONT_AUTO:
     case ID_FONT_BF:
@@ -1842,7 +1886,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     int fit = ww > wa.right - wa.left || wh > wa.bottom - wa.top;
     if (ww > wa.right - wa.left) ww = wa.right - wa.left;
     if (wh > wa.bottom - wa.top) wh = wa.bottom - wa.top;
-    HWND h = CreateWindowExW(0, L"WsosdMain", L"Walksnail OSD " WSOSD_VERSION_STRING_W L" — NFKIYVHX", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
+    HWND h = CreateWindowExW(0, L"WsosdMain", L"UA_OSD " WSOSD_VERSION_STRING_W L" — NFKIYVHX", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                              fit ? wa.left : CW_USEDEFAULT, fit ? wa.top : CW_USEDEFAULT, ww, wh, NULL, NULL, inst,
                              NULL);
     if (!h) return 1;

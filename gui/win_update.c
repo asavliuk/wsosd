@@ -3,7 +3,7 @@
  * 1) Перевірка: GET api.github.com/repos/<REPO>/releases/latest -> tag_name, архів «…-win64.zip».
  * 2) Завантаження архіву в %TEMP% і розпаковка поруч із програмою в «app.new»
  *    (README.txt — одразу в корінь пакета).
- * 3) Заміна: запускач «Walksnail OSD.exe» під час старту бачить app.new і міняє папки
+ * 3) Заміна: запускач «UA_OSD.exe» під час старту бачить app.new і міняє папки
  *    (app -> app.old, app.new -> app). Працююча програма себе не перезаписує. */
 #include "app.h"
 #include "platform.h"
@@ -29,7 +29,7 @@ static struct {
     int64_t got, total;  /* завантаження */
 } U;
 
-static const char *ua(void) { return "WalksnailOSD/" WSOSD_VERSION_STRING " (Windows)"; }
+static const char *ua(void) { return "UA_OSD/" WSOSD_VERSION_STRING " (Windows)"; }
 
 /* ------------------------------------------------------------------ */
 /* HTTP через WinHTTP: у пам'ять або у файл, з прогресом               */
@@ -190,7 +190,7 @@ static int parse_release(const char *js)
 /* шляхи пакета                                                        */
 /* ------------------------------------------------------------------ */
 
-/* корінь пакета: папка над app\ (там «Walksnail OSD.exe») */
+/* корінь пакета: папка над app\ (там «UA_OSD.exe») */
 static void root_dir(char *out, size_t n)
 {
     wchar_t w[MAX_PATH * 4];
@@ -272,6 +272,28 @@ static int install_zip(const char *zip)
     snprintf(readme, sizeof(readme), "%s\\README.txt", tmp);
     snprintf(rd_dst, sizeof(rd_dst), "%s\\README.txt", root);
     if (wsosd_file_size(readme) > 0) move8(readme, rd_dst);
+    /* запускач нової версії (у 0.4.16 він став «UA_OSD.exe» замість «Walksnail OSD.exe») —
+       кладемо поруч; файл, що зараз працює, не чіпаємо */
+    {
+        char pat[2300];
+        snprintf(pat, sizeof(pat), "%s\\*.exe", tmp);
+        wchar_t *wp = u8_to_w(pat);
+        WIN32_FIND_DATAW fd;
+        HANDLE fh = wp ? FindFirstFileW(wp, &fd) : INVALID_HANDLE_VALUE;
+        if (fh != INVALID_HANDLE_VALUE) {
+            do {
+                char *n8 = w_to_u8(fd.cFileName), src[2400], dst[2400];
+                if (n8) {
+                    snprintf(src, sizeof(src), "%s\\%s", tmp, n8);
+                    snprintf(dst, sizeof(dst), "%s\\%s", root, n8);
+                    move8(src, dst);
+                }
+                free(n8);
+            } while (FindNextFileW(fh, &fd));
+            FindClose(fh);
+        }
+        free(wp);
+    }
     rm_tree8(tmp);
     return 0;
 }
@@ -300,7 +322,7 @@ static DWORD WINAPI download_thread(LPVOID arg)
     wchar_t tw[MAX_PATH];
     GetTempPathW(MAX_PATH, tw);
     char *t8 = w_to_u8(tw), zip[1200];
-    snprintf(zip, sizeof(zip), "%sWalksnailOSD-update.zip", t8 ? t8 : "");
+    snprintf(zip, sizeof(zip), "%sUA_OSD-update.zip", t8 ? t8 : "");
     free(t8);
     U.err[0] = 0;
     FILE *f = wsosd_fopen(zip, "wb");
@@ -342,7 +364,8 @@ static void restart_to_apply(void)
 {
     char root[2048], exe[2200];
     root_dir(root, sizeof(root));
-    snprintf(exe, sizeof(exe), "%s\\Walksnail OSD.exe", root);
+    snprintf(exe, sizeof(exe), "%s\\UA_OSD.exe", root);
+    if (wsosd_file_size(exe) <= 0) snprintf(exe, sizeof(exe), "%s\\Walksnail OSD.exe", root);   /* стара назва */
     wchar_t *w = u8_to_w(exe);
     wchar_t line[2400];
     _snwprintf(line, 2400, L"\"%s\" --apply-update %lu", w ? w : L"", (unsigned long)GetCurrentProcessId());
@@ -355,8 +378,8 @@ static void restart_to_apply(void)
         CloseHandle(pi.hProcess);
         PostMessageW(g_app.hwnd, WM_CLOSE, 0, 0);
     } else {
-        MessageBoxW(g_app.hwnd, L"Не вдалося запустити «Walksnail OSD.exe». Оновлення застосується під час наступного запуску.",
-                    L"Walksnail OSD", MB_OK | MB_ICONWARNING);
+        MessageBoxW(g_app.hwnd, L"Не вдалося запустити «UA_OSD.exe». Оновлення застосується під час наступного запуску.",
+                    L"UA_OSD", MB_OK | MB_ICONWARNING);
     }
     free(w);
 }

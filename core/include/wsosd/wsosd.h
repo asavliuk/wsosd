@@ -12,9 +12,9 @@
 extern "C" {
 #endif
 
-#define WSOSD_VERSION_STRING "0.4.15"
-#define WSOSD_VERSION_STRING_W L"0.4.15"
-#define WSOSD_APP_NAME "Walksnail OSD"
+#define WSOSD_VERSION_STRING "0.4.16"
+#define WSOSD_VERSION_STRING_W L"0.4.16"
+#define WSOSD_APP_NAME "UA_OSD"
 #define WSOSD_AUTHOR "NFKIYVHX"
 
 /* ------------------------------------------------------------------ */
@@ -31,7 +31,11 @@ typedef enum {
     WSOSD_FC_INAV,
     WSOSD_FC_ARDUPILOT,
     WSOSD_FC_KISS,
-    WSOSD_FC_KISS_ULTRA
+    WSOSD_FC_KISS_ULTRA,
+    WSOSD_FC_EMUFLIGHT,     /* форки Betaflight — та сама таблиця символів */
+    WSOSD_FC_ROTORFLIGHT,
+    WSOSD_FC_QUICKSILVER,
+    WSOSD_FC_PX4
 } wsosd_fc;
 
 typedef struct {
@@ -207,7 +211,8 @@ typedef struct {
     /* заставки: вставляються перед відео і після нього, усе склеюється в один файл */
     char intro_path[1024];
     char outro_path[1024];
-    int join_transition;        /* перехід між заставкою й відео: WSOSD_TRANS_* */
+    int join_transition;        /* перехід заставка на початку -> відео: WSOSD_TRANS_* */
+    int join_transition_out;    /* перехід відео -> заставка в кінці */
     float join_transition_s;    /* тривалість переходу, с */
 } wsosd_settings;
 

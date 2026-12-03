@@ -70,6 +70,14 @@ static const struct { const char *name, *key, *title; } k_aliases[] = {
     {"inav", "inav", "INAV"},
     {"ardupilot", "ardu", "ArduPilot"}, {"ardu", "ardu", "ArduPilot"},
     {"kiss", "ultr", "KISS"}, {"ultr", "ultr", "KISS"},
+    /* інші прошивки: їхній OSD через MSP DisplayPort використовує таблицю символів Betaflight
+       (EmuFlight, Rotorflight, Quicksilver — форки чи сумісні; PX4 — модуль msp_osd),
+       KISS / FETtec — таблицю KISS; dRehmFlight і LibrePilot / Tau Labs не мають власної —
+       для них найближча загальна */
+    {"px4", "btfl", "PX4"}, {"emuflight", "btfl", "EmuFlight"}, {"quicksilver", "btfl", "Quicksilver"},
+    {"rotorflight", "btfl", "Rotorflight"}, {"fettec", "ultr", "KISS / FETtec"},
+    {"drehmflight", "btfl", "dRehmFlight"}, {"librepilot", "btfl", "LibrePilot / Tau Labs"},
+    {"taulabs", "btfl", "LibrePilot / Tau Labs"},
     {"generic", "generic", "Generic"},
 };
 

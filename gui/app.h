@@ -38,6 +38,7 @@ enum {
     ID_SET_LANG = 320, ID_SET_THEME,   /* вікно налаштувань */
     ID_GEAR = 300, ID_FONT, ID_FONT_FILE, ID_FONT_FOLDER, ID_FONT_LABEL,
     ID_FONT_AUTO, ID_FONT_BF, ID_FONT_INAV, ID_FONT_ARDU,   /* вбудовані шрифти, у цьому порядку */
+    ID_FONT_OTHER = 1120,     /* інші прошивки (список) */
 
     /* контекстне меню черги */
     ID_M_OPEN = 900, ID_M_SHOW, ID_M_RENAME, ID_M_PROPS, ID_M_META, ID_M_DELETE, ID_M_REMOVE, ID_M_CHECK_ALL, ID_M_UNCHECK_ALL,
@@ -52,7 +53,7 @@ enum {
     /* заставки (вкладка «Вихід») */
     ID_UPD_CHECK = 1200, ID_UPD_AUTO, ID_UPD_STATUS, ID_HK_KEYS, ID_HK_DESC,   /* вкладка «Довідка» */
     ID_INTRO = 1100, ID_INTRO_BROWSE, ID_INTRO_CLEAR, ID_OUTRO, ID_OUTRO_BROWSE, ID_OUTRO_CLEAR, ID_BY_DATE,
-    ID_TRANS = 1110, ID_TRANS_S,
+    ID_TRANS = 1110, ID_TRANS_S, ID_TRANS_OUT,
 
     /* стрічка підрізки */
     ID_TRIM = 1200,

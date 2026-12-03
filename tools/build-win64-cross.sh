@@ -30,7 +30,7 @@ cmake --build "$ROOT/build-win"
 # Макет пакета: зверху лише запускач і README, усе інше — у службовій папці app\
 rm -rf "$OUT" && mkdir -p "$OUT/app"
 APP="$OUT/app"
-x86_64-w64-mingw32-strip -o "$OUT/Walksnail OSD.exe" "$ROOT/build-win/Walksnail OSD.exe"
+x86_64-w64-mingw32-strip -o "$OUT/UA_OSD.exe" "$ROOT/build-win/UA_OSD.exe"
 for e in wsosd wsosd-gui; do x86_64-w64-mingw32-strip -o "$APP/$e.exe" "$ROOT/build-win/$e.exe"; done
 [ -f "$ROOT/build-win/wsosd_tests.exe" ] && x86_64-w64-mingw32-strip -o "$APP/wsosd_tests.exe" "$ROOT/build-win/wsosd_tests.exe"
 # копіюємо лише ті DLL FFmpeg, які справді потрібні (за таблицями імпорту)

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(wsosd VERSION 0.4.15 LANGUAGES C)
+project(wsosd VERSION 0.4.16 LANGUAGES C)
 
 # wsosd — програма лише для Windows x64.
 # Збирати: MSYS2 (UCRT64), Visual Studio (MSVC) або кросс-компілятором MinGW із Linux
@@ -105,7 +105,7 @@ install(TARGETS wsosd-gui RUNTIME DESTINATION .)
 
 # запускач у корені пакета (сама програма лежить у службовій папці app\)
 add_executable(wsosd-launcher WIN32 launcher/launcher.c launcher/launcher.rc)
-set_target_properties(wsosd-launcher PROPERTIES OUTPUT_NAME "Walksnail OSD")
+set_target_properties(wsosd-launcher PROPERTIES OUTPUT_NAME "UA_OSD")
 target_link_libraries(wsosd-launcher PRIVATE user32 kernel32)
 if(MINGW)
   target_link_options(wsosd-launcher PRIVATE -municode -static-libgcc)

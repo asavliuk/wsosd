@@ -61,6 +61,8 @@ static void usage(void)
         "      --info ФАЙЛ          показати метадані відео (контейнер, потоки, теги)\n"
         "      --transition ВИД     перехід між заставками й відео: none, dissolve (наплив),\n"
         "                           black (через чорний), white (через білий)\n"
+        "      --transition-in ВИД  лише після заставки на початку\n"
+        "      --transition-out ВИД лише перед заставкою в кінці\n"
         "      --transition-time С  тривалість переходу, с (типово 0.5)\n"
         "      --outro ВІДЕО        вставити це відео в кінці\n\n"
         "OSD\n"
@@ -409,12 +411,14 @@ static int real_main(int argc, char **argv)
         }
         else if (!strcmp(a, "--intro")) snprintf(s.intro_path, sizeof(s.intro_path), "%s", NEXT());
         else if (!strcmp(a, "--outro")) snprintf(s.outro_path, sizeof(s.outro_path), "%s", NEXT());
-        else if (!strcmp(a, "--transition")) {
+        else if (!strcmp(a, "--transition") || !strcmp(a, "--transition-in") || !strcmp(a, "--transition-out")) {
             const char *v = NEXT();
-            s.join_transition = !strcmp(v, "dissolve") ? WSOSD_TRANS_DISSOLVE
-                              : !strcmp(v, "black")    ? WSOSD_TRANS_BLACK
-                              : !strcmp(v, "white")    ? WSOSD_TRANS_WHITE
-                                                       : WSOSD_TRANS_NONE;
+            int tr = !strcmp(v, "dissolve") ? WSOSD_TRANS_DISSOLVE
+                   : !strcmp(v, "black")    ? WSOSD_TRANS_BLACK
+                   : !strcmp(v, "white")    ? WSOSD_TRANS_WHITE
+                                            : WSOSD_TRANS_NONE;
+            if (strcmp(a, "--transition-out")) s.join_transition = tr;   /* --transition — обидва */
+            if (strcmp(a, "--transition-in")) s.join_transition_out = tr;
         }
         else if (!strcmp(a, "--transition-time")) s.join_transition_s = (float)atof(NEXT());
         else if (!strcmp(a, "--start") || !strcmp(a, "--end")) {

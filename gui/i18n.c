@@ -25,7 +25,18 @@ static const char *k_str[S_COUNT][LANG_COUNT] = {
     [S_M_META]       = {"Metadata…", "Метадані…"},
     [S_META_TITLE]   = {"Metadata", "Метадані"},
     [S_TRANSITION]   = {"Transition", "Перехід"},
-    [S_TRANSITION_S] = {"Duration, s", "Тривалість, с"},
+    [S_FONT_OTHER]   = {"Other firmware", "Інша прошивка"},
+    [S_TIP_FONT_OTHER] = {"Symbols for other flight controller firmware:\n"
+                          "EmuFlight, Rotorflight, Quicksilver, PX4 use the Betaflight symbol table,\n"
+                          "KISS / FETtec — the KISS table; dRehmFlight and LibrePilot / Tau Labs have\n"
+                          "no MSP OSD of their own — the Betaflight table is used",
+                          "Символи для інших прошивок польотного контролера:\n"
+                          "EmuFlight, Rotorflight, Quicksilver, PX4 використовують таблицю символів Betaflight,\n"
+                          "KISS / FETtec — таблицю KISS; dRehmFlight і LibrePilot / Tau Labs не мають\n"
+                          "власного MSP OSD — береться таблиця Betaflight"},
+    [S_TRANSITION_S] = {"Transition duration, s", "Тривалість переходу, с"},
+    [S_TRANS_AFTER]  = {"Transition to video", "Перехід у відео"},
+    [S_TRANS_BEFORE] = {"Transition from video", "Перехід з відео"},
     [S_TRANS_NONE]   = {"None (cut)", "Без переходу"},
     [S_TRANS_DISSOLVE] = {"Cross dissolve", "Наплив"},
     [S_TRANS_BLACK]  = {"Fade through black", "Через чорний"},
@@ -343,8 +354,8 @@ static const char *k_str[S_COUNT][LANG_COUNT] = {
     [S_UPD_CHECK_BTN] = {"Check for updates",
         "Перевірити оновлення"},
     [S_UPD_AUTO] = {"Check automatically (once a day)", "Перевіряти автоматично (раз на добу)"},
-    [S_UPD_TITLE] = {"Walksnail OSD — update",
-        "Walksnail OSD — оновлення"},
+    [S_UPD_TITLE] = {"UA_OSD — update",
+        "UA_OSD — оновлення"},
     [S_UPD_CHECKING] = {"Checking for updates…",
         "Перевіряю оновлення…"},
     [S_UPD_DOWNLOADING] = {"Downloading the update:",
@@ -373,8 +384,8 @@ static const char *k_str[S_COUNT][LANG_COUNT] = {
         "ще немає опублікованих випусків"},
     [S_UPD_ERR_WRITE] = {"no permission to write to the program folder",
         "немає дозволу на запис у папку програми"},
-    [S_UPD_ERR_PKG] = {"the archive is not a Walksnail OSD package",
-        "архів не схожий на пакет Walksnail OSD"},
+    [S_UPD_ERR_PKG] = {"the archive is not a UA_OSD package",
+        "архів не схожий на пакет UA_OSD"},
     [S_UPD_INFO] = {"Updates come from GitHub Releases. The archive is downloaded next to the program; the launcher swaps the app folder on the next start. Settings are kept.",
         "Оновлення беруться з GitHub Releases. Архів завантажується поруч із програмою, а запускач замінює папку app під час наступного запуску. Налаштування зберігаються."},
     [S_SHOT]         = {"Screenshot", "Скріншот"},

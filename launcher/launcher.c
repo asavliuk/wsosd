@@ -74,12 +74,12 @@ static void apply_update(const wchar_t *dir, const wchar_t **args)
     for (int i = 0; i < 20 && !(moved = MoveFileW(app, old)); i++) Sleep(250);
     if (!moved && GetFileAttributesW(app) != INVALID_FILE_ATTRIBUTES) {
         MessageBoxW(NULL, L"Не вдалося встановити оновлення: папка app зайнята.\nЗакрийте програму і запустіть знову.",
-                    L"Walksnail OSD", MB_OK | MB_ICONWARNING);
+                    L"UA_OSD", MB_OK | MB_ICONWARNING);
         return;
     }
     if (!MoveFileW(nw, app)) {
         MoveFileW(old, app);   /* повертаємо як було */
-        MessageBoxW(NULL, L"Не вдалося встановити оновлення.", L"Walksnail OSD", MB_OK | MB_ICONWARNING);
+        MessageBoxW(NULL, L"Не вдалося встановити оновлення.", L"UA_OSD", MB_OK | MB_ICONWARNING);
         return;
     }
     rm_tree(old);
@@ -101,7 +101,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     if (GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) {
         MessageBoxW(NULL,
                     L"Не знайдено app\\wsosd-gui.exe.\n\nРозпакуйте архів повністю: папка app має лежати поруч із цим файлом.",
-                    L"Walksnail OSD", MB_OK | MB_ICONERROR);
+                    L"UA_OSD", MB_OK | MB_ICONERROR);
         return 1;
     }
     if (lstrlenW(exe) + lstrlenW(args) + 4 >= 65536) return 1;
@@ -115,7 +115,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = (WORD)show;
     if (!CreateProcessW(exe, line, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
-        MessageBoxW(NULL, L"Не вдалося запустити app\\wsosd-gui.exe.", L"Walksnail OSD", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, L"Не вдалося запустити app\\wsosd-gui.exe.", L"UA_OSD", MB_OK | MB_ICONERROR);
         return 1;
     }
     CloseHandle(pi.hThread);

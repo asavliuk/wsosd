@@ -5,8 +5,8 @@
 1 RT_MANIFEST "../gui/wsosd.manifest"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,4,15,0
- PRODUCTVERSION 0,4,15,0
+ FILEVERSION 0,4,16,0
+ PRODUCTVERSION 0,4,16,0
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -14,13 +14,13 @@ BEGIN
   BEGIN
     BLOCK "042204B0"
     BEGIN
-      VALUE "FileDescription", "Walksnail OSD — запуск"
-      VALUE "FileVersion", "0.4.15"
-      VALUE "ProductName", "Walksnail OSD"
+      VALUE "FileDescription", "UA_OSD — запуск"
+      VALUE "FileVersion", "0.4.16"
+      VALUE "ProductName", "UA_OSD"
       VALUE "CompanyName", "NFKIYVHX"
       VALUE "LegalCopyright", "© 2026 NFKIYVHX"
-      VALUE "ProductVersion", "0.4.15"
-      VALUE "OriginalFilename", "Walksnail OSD.exe"
+      VALUE "ProductVersion", "0.4.16"
+      VALUE "OriginalFilename", "UA_OSD.exe"
     END
   END
   BLOCK "VarFileInfo"

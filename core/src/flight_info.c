@@ -21,7 +21,8 @@ static double osd_duration(const char *path, char *fc, size_t fclen)
     uint8_t hdr[4], a[4], b[4];
     if (wsosd_read_at(path, 0, hdr, 4) == 4) {
         static const struct { const char *tag, *name; } k[] = {
-            {"BTFL", "Betaflight"}, {"INAV", "INAV"}, {"ARDU", "ArduPilot"}, {"KISS", "KISS"}, {"ULTR", "KISS Ultra"}};
+            {"BTFL", "Betaflight"}, {"INAV", "INAV"}, {"ARDU", "ArduPilot"}, {"KISS", "KISS"}, {"ULTR", "KISS Ultra"},
+            {"EMUF", "EmuFlight"}, {"RTFL", "Rotorflight"}, {"QUIC", "Quicksilver"}, {"PX4 ", "PX4"}};
         for (size_t i = 0; i < sizeof(k) / sizeof(k[0]); i++)
             if (!memcmp(hdr, k[i].tag, 4)) wsosd_strlcpy(fc, k[i].name, fclen);
     }

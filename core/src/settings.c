@@ -77,7 +77,8 @@ int wsosd_settings_save(const wsosd_settings *s, const char *path)
     fprintf(f, "logo_enable=%d\nlogo_path=%s\nlogo_opacity=%d\nlogo_size=%d\nlogo_pos=%d\nlogo_margin=%d\nlogo_blend=%d\n",
             s->logo_enable, s->logo_path, s->logo_opacity, s->logo_size, s->logo_pos, s->logo_margin, s->logo_blend);
     fprintf(f, "intro=%s\noutro=%s\n", s->intro_path, s->outro_path);
-    fprintf(f, "transition=%d\ntransition_s=%g\n", s->join_transition, s->join_transition_s);
+    fprintf(f, "transition=%d\ntransition_out=%d\ntransition_s=%g\n", s->join_transition, s->join_transition_out,
+            s->join_transition_s);
     fprintf(f, "mask_blur=%d\n", s->mask_blur);
     fprintf(f, "mask=");
     for (int i = 0; i < WSOSD_CELLS; i++) fputc(s->mask[i] ? '1' : '0', f);
@@ -155,6 +156,7 @@ int wsosd_settings_load(wsosd_settings *s, const char *path)
         else if (!strcmp(k, "intro")) wsosd_strlcpy(s->intro_path, v, sizeof(s->intro_path));
         else if (!strcmp(k, "outro")) wsosd_strlcpy(s->outro_path, v, sizeof(s->outro_path));
         else if (!strcmp(k, "transition")) s->join_transition = atoi(v);
+        else if (!strcmp(k, "transition_out")) s->join_transition_out = atoi(v);
         else if (!strcmp(k, "transition_s")) s->join_transition_s = (float)atof(v);
         else if (!strcmp(k, "mask_blur")) s->mask_blur = atoi(v);
         else if (!strcmp(k, "mask")) {

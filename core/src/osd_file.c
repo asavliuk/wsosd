@@ -22,6 +22,10 @@ static wsosd_fc fc_from_tag(const char *t)
     if (!memcmp(t, "ARDU", 4)) return WSOSD_FC_ARDUPILOT;
     if (!memcmp(t, "KISS", 4)) return WSOSD_FC_KISS;
     if (!memcmp(t, "ULTR", 4)) return WSOSD_FC_KISS_ULTRA;
+    if (!memcmp(t, "EMUF", 4)) return WSOSD_FC_EMUFLIGHT;
+    if (!memcmp(t, "RTFL", 4)) return WSOSD_FC_ROTORFLIGHT;
+    if (!memcmp(t, "QUIC", 4)) return WSOSD_FC_QUICKSILVER;
+    if (!memcmp(t, "PX4", 3)) return WSOSD_FC_PX4;
     return WSOSD_FC_UNKNOWN;
 }
 
@@ -33,6 +37,10 @@ const char *wsosd_fc_name(wsosd_fc fc)
     case WSOSD_FC_ARDUPILOT:  return "ArduPilot";
     case WSOSD_FC_KISS:       return "KISS";
     case WSOSD_FC_KISS_ULTRA: return "KISS Ultra";
+    case WSOSD_FC_EMUFLIGHT:  return "EmuFlight";
+    case WSOSD_FC_ROTORFLIGHT: return "Rotorflight";
+    case WSOSD_FC_QUICKSILVER: return "Quicksilver";
+    case WSOSD_FC_PX4:        return "PX4";
     default:                  return "Unknown";
     }
 }
