@@ -54,6 +54,7 @@ enum {
     ID_UPD_CHECK = 1200, ID_UPD_AUTO, ID_UPD_STATUS, ID_HK_KEYS, ID_HK_DESC,   /* вкладка «Довідка» */
     ID_INTRO = 1100, ID_INTRO_BROWSE, ID_INTRO_CLEAR, ID_OUTRO, ID_OUTRO_BROWSE, ID_OUTRO_CLEAR, ID_BY_DATE,
     ID_TRANS = 1110, ID_TRANS_S, ID_TRANS_OUT,
+    ID_TRANS_IN0 = 1130, ID_TRANS_OUT0 = 1134,   /* значки переходів: +0 без, +1 наплив, +2 чорний, +3 білий */
 
     /* стрічка підрізки */
     ID_TRIM = 1200,
@@ -105,6 +106,8 @@ enum { THEME_SYSTEM = 0, THEME_LIGHT = 1, THEME_DARK = 2 };
 #define CTRL_HOME_ON 12     /* «Головна» активна (зелена)       */
 #define PLAY_TIMER_ID 7702 /* таймер відтворення перегляду */
 #define CTRL_PLAY 13        /* «Грати»/«Пауза» біля стрічки     */
+#define CTRL_TRANS 14       /* значок переходу (вид — у CTRL_ICON_SHIFT) */
+#define CTRL_TRANS_ON 15    /* вибраний значок переходу         */
 #define TOPBAR_H 42         /* висота верхньої панелі, DIP      */
 #define PANEL_W 520         /* ширина панелі налаштувань, DIP   */
 #define CTRL_DIM 0x10       /* приглушений текст (підказки)     */
@@ -221,7 +224,8 @@ void settings_apply_texts(void);
 void settings_to_ui(void);
 void settings_from_ui(void);
 void settings_fill_encoders(void);
-void settings_show_tab(int tab);          /* -1 — «Головна» (панель налаштувань схована) */
+void settings_show_tab(int tab);
+void trans_buttons_update(void);          /* підсвітити вибрані значки переходів */          /* -1 — «Головна» (панель налаштувань схована) */
 wchar_t topbar_glyph(int id);             /* win_setwnd.c */
 int  topbar_layout(int width);
 void settings_on_scroll(HWND bar);

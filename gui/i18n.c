@@ -25,6 +25,11 @@ static const char *k_str[S_COUNT][LANG_COUNT] = {
     [S_M_META]       = {"Metadata…", "Метадані…"},
     [S_META_TITLE]   = {"Metadata", "Метадані"},
     [S_TRANSITION]   = {"Transition", "Перехід"},
+    [S_TIP_TRANS_NONE] = {"No transition — a plain cut", "Без переходу — звичайна склейка"},
+    [S_TIP_TRANS_DISSOLVE] = {"Cross dissolve — one picture smoothly turns into the other\n(the video gets shorter by the transition duration)",
+                              "Наплив — один кадр плавно перетікає в інший\n(ролик коротшає на тривалість переходу)"},
+    [S_TIP_TRANS_BLACK] = {"Fade through black — fade out and fade in", "Через чорний — затемнення і плавна поява"},
+    [S_TIP_TRANS_WHITE] = {"Fade through white — fade to white and fade in", "Через білий — засвітлення і плавна поява"},
     [S_FONT_OTHER]   = {"Other firmware", "Інша прошивка"},
     [S_TIP_FONT_OTHER] = {"Symbols for other flight controller firmware:\n"
                           "EmuFlight, Rotorflight, Quicksilver, PX4 use the Betaflight symbol table,\n"

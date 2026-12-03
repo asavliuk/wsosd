@@ -290,6 +290,60 @@ void theme_draw_button(const DRAWITEMSTRUCT *di, int on_panel)
     HGDIOBJ of = SelectObject(dc, g_app.font);
     SetBkMode(dc, TRANSPARENT);
 
+    if (kind == CTRL_TRANS || kind == CTRL_TRANS_ON) {
+        /* значок переходу: ліворуч кадр «до» (синій), праворуч «після» (помаранчевий), посередині — сам перехід:
+           0 — різкий стик, 1 — плавний наплив, 2 — через чорний, 3 — через білий */
+        int type = (int)((GetWindowLongPtrW(di->hwndItem, GWLP_USERDATA) >> CTRL_ICON_SHIFT) & 0xFF);
+        int on = kind == CTRL_TRANS_ON;
+        fill(dc, &r, base);
+        RECT in = r;
+        InflateRect(&in, -dpi_scale(4), -dpi_scale(5));
+        const COLORREF ca = RGB(52, 120, 220), cb = RGB(245, 150, 40);
+        int w = in.right - in.left;
+        for (int x = 0; x < w; x++) {
+            double u = (double)x / (w - 1);   /* 0..1 зліва направо */
+            COLORREF c;
+            if (type == 0) c = u < 0.5 ? ca : cb;
+            else if (type == 1) {
+                double a = u < 0.2 ? 0 : (u > 0.8 ? 1 : (u - 0.2) / 0.6);
+                c = RGB((int)(GetRValue(ca) * (1 - a) + GetRValue(cb) * a), (int)(GetGValue(ca) * (1 - a) + GetGValue(cb) * a),
+                        (int)(GetBValue(ca) * (1 - a) + GetBValue(cb) * a));
+            } else {
+                COLORREF mid = type == 2 ? RGB(0, 0, 0) : RGB(255, 255, 255), e = u < 0.5 ? ca : cb;
+                double d = u < 0.5 ? (u < 0.15 ? 0 : (u - 0.15) / 0.35) : (u > 0.85 ? 0 : (0.85 - u) / 0.35);
+                c = RGB((int)(GetRValue(e) * (1 - d) + GetRValue(mid) * d), (int)(GetGValue(e) * (1 - d) + GetGValue(mid) * d),
+                        (int)(GetBValue(e) * (1 - d) + GetBValue(mid) * d));
+            }
+            RECT col = {in.left + x, in.top, in.left + x + 1, in.bottom};
+            fill(dc, &col, c);
+        }
+        if (type == 0) {   /* лінія стику */
+            RECT cut = {in.left + w / 2 - 1, in.top - dpi_scale(2), in.left + w / 2 + 1, in.bottom + dpi_scale(2)};
+            fill(dc, &cut, g_theme.text);
+        }
+        /* рамка: вибраний — акцентна товста, інакше тонка */
+        HBRUSH fr = CreateSolidBrush(on ? g_theme.accent : g_theme.border);
+        RECT o = r;
+        FrameRect(dc, &o, fr);
+        if (on) {
+            InflateRect(&o, -1, -1);
+            FrameRect(dc, &o, fr);
+            InflateRect(&o, -1, -1);
+            FrameRect(dc, &o, fr);
+        }
+        DeleteObject(fr);
+        if (disabled) {
+            HBRUSH dim = CreateSolidBrush(base);
+            RECT d2 = in;
+            for (int yy = d2.top; yy < d2.bottom; yy += 2) {
+                RECT ln = {d2.left, yy, d2.right, yy + 1};
+                FillRect(dc, &ln, dim);
+            }
+            DeleteObject(dim);
+        }
+        SelectObject(dc, of);
+        return;
+    }
     if (kind == CTRL_PLAY) {
         /* «Грати» — трикутник; під час відтворення «Пауза» — дві смужки */
         COLORREF bg = pressed ? mix(g_theme.btn, g_theme.text, 30) : (focus ? mix(g_theme.btn, g_theme.text, 12) : g_theme.btn);

@@ -31,7 +31,8 @@ static int panel_of(int id)
     if (id >= ID_FIT && id < ID_SUFFIX) return TAB_COMPRESS;
     if (id >= ID_LOGO_ON && id < ID_INTRO) return TAB_LOGO;
     if (id == ID_FONT_OTHER) return TAB_OSD;
-    if ((id >= ID_INTRO && id <= ID_OUTRO_CLEAR) || id == ID_TRANS || id == ID_TRANS_S || id == ID_TRANS_OUT) return TAB_INTRO;
+    if ((id >= ID_INTRO && id <= ID_OUTRO_CLEAR) || id == ID_TRANS || id == ID_TRANS_S || id == ID_TRANS_OUT ||
+        (id >= ID_TRANS_IN0 && id < ID_TRANS_OUT0 + 4)) return TAB_INTRO;
     if ((id >= ID_UPD_CHECK && id <= ID_HK_DESC) || id == ID_SET_LANG || id == ID_SET_THEME) return TAB_HELP;
     return TAB_OUTPUT;
 }
@@ -161,14 +162,6 @@ static void fill_translated_combos(void)
     SendMessageW(lb, CB_RESETCONTENT, 0, 0);
     for (int i = 0; i < WSOSD_BLEND_COUNT; i++) combo_add(lb, T(bl[i]));
     SendMessageW(lb, CB_SETCURSEL, sel < 0 ? g_app.s.logo_blend : sel, 0);
-    static const wsosd_str tr[4] = {S_TRANS_NONE, S_TRANS_DISSOLVE, S_TRANS_BLACK, S_TRANS_WHITE};
-    for (int k = 0; k < 2; k++) {
-        HWND tc = H(k ? ID_TRANS_OUT : ID_TRANS);
-        sel = (int)SendMessageW(tc, CB_GETCURSEL, 0, 0);
-        SendMessageW(tc, CB_RESETCONTENT, 0, 0);
-        for (int i = 0; i < 4; i++) combo_add(tc, T(tr[i]));
-        SendMessageW(tc, CB_SETCURSEL, sel < 0 ? (k ? g_app.s.join_transition_out : g_app.s.join_transition) : sel, 0);
-    }
     static const wsosd_str al[3] = {S_AL_LEFT, S_AL_CENTER, S_AL_RIGHT};
     HWND sa = H(ID_SRT_ALIGN);
     sel = (int)SendMessageW(sa, CB_GETCURSEL, 0, 0);
@@ -416,12 +409,16 @@ void settings_create(void)
     BUTTON(TAB_INTRO, S_BROWSE, ID_INTRO_BROWSE, LX + 242, y - 1, 44, RH + 2);
     BUTTON(TAB_INTRO, S_COUNT, ID_INTRO_CLEAR, LX + 292, y - 1, 44, RH + 2);
     set_text_u8(H(ID_INTRO_CLEAR), "×");
-    COMBO(TAB_INTRO, ID_TRANS, LX + 342, y, 158);
+    for (int i = 0; i < 4; i++)   /* значки переходу — замість списку */
+        set_kind(BUTTON(TAB_INTRO, S_COUNT, ID_TRANS_IN0 + i, LX + 342 + i * 40, y - 1, 36, RH + 2),
+                 CTRL_TRANS | ((LONG_PTR)i << CTRL_ICON_SHIFT));
     y += 40;
     LABEL(TAB_INTRO, S_TRANS_BEFORE, LX, y, 158);
     LABEL(TAB_INTRO, S_OUTRO, LX + 164, y, 236);
     y += 24;
-    COMBO(TAB_INTRO, ID_TRANS_OUT, LX, y, 158);
+    for (int i = 0; i < 4; i++)
+        set_kind(BUTTON(TAB_INTRO, S_COUNT, ID_TRANS_OUT0 + i, LX + i * 40, y - 1, 36, RH + 2),
+                 CTRL_TRANS | ((LONG_PTR)i << CTRL_ICON_SHIFT));
     EDIT(TAB_INTRO, ID_OUTRO, LX + 164, y, 236);
     BUTTON(TAB_INTRO, S_BROWSE, ID_OUTRO_BROWSE, LX + 406, y - 1, 44, RH + 2);
     BUTTON(TAB_INTRO, S_COUNT, ID_OUTRO_CLEAR, LX + 456, y - 1, 44, RH + 2);
@@ -488,6 +485,21 @@ void settings_apply_texts(void)
         set_text_u8(H(ID_P10 + i), b);
     }
     fill_translated_combos();
+}
+
+/* значки переходів: вибраний — з рамкою акцентного кольору */
+void trans_buttons_update(void)
+{
+    for (int k = 0; k < 2; k++) {
+        int cur = k ? g_app.s.join_transition_out : g_app.s.join_transition;
+        for (int i = 0; i < 4; i++) {
+            HWND b = H((k ? ID_TRANS_OUT0 : ID_TRANS_IN0) + i);
+            LONG_PTR want = (i == cur ? CTRL_TRANS_ON : CTRL_TRANS) | ((LONG_PTR)i << CTRL_ICON_SHIFT);
+            if (b && GetWindowLongPtrW(b, GWLP_USERDATA) != want) set_kind(b, want);
+        }
+    }
+    EnableWindow(H(ID_TRANS_S), g_app.s.join_transition != WSOSD_TRANS_NONE ||
+                                    g_app.s.join_transition_out != WSOSD_TRANS_NONE);
 }
 
 void settings_show_tab(int tab)
@@ -634,8 +646,7 @@ void settings_to_ui(void)
     SendMessageW(H(ID_LOGO_BLEND), CB_SETCURSEL, (WPARAM)s->logo_blend, 0);
     SendMessageW(H(ID_SRT_ALIGN), CB_SETCURSEL, (WPARAM)s->srt_align, 0);
     set_text_u8(H(ID_INTRO), s->intro_path);
-    SendMessageW(H(ID_TRANS), CB_SETCURSEL, (WPARAM)s->join_transition, 0);
-    SendMessageW(H(ID_TRANS_OUT), CB_SETCURSEL, (WPARAM)s->join_transition_out, 0);
+    trans_buttons_update();
     set_float(ID_TRANS_S, s->join_transition_s, "%.1f");
     EnableWindow(H(ID_TRANS_S), s->join_transition != WSOSD_TRANS_NONE || s->join_transition_out != WSOSD_TRANS_NONE);
     set_text_u8(H(ID_OUTRO), s->outro_path);
@@ -721,10 +732,6 @@ void settings_from_ui(void)
     int sa = (int)SendMessageW(H(ID_SRT_ALIGN), CB_GETCURSEL, 0, 0);
     if (sa >= 0 && sa < 3) s->srt_align = sa;
     get_text_u8(H(ID_INTRO), s->intro_path, sizeof(s->intro_path));
-    int tri = (int)SendMessageW(H(ID_TRANS), CB_GETCURSEL, 0, 0);
-    if (tri >= 0 && tri <= WSOSD_TRANS_WHITE) s->join_transition = tri;
-    tri = (int)SendMessageW(H(ID_TRANS_OUT), CB_GETCURSEL, 0, 0);
-    if (tri >= 0 && tri <= WSOSD_TRANS_WHITE) s->join_transition_out = tri;
     double trs = get_float(ID_TRANS_S, 0.5);
     s->join_transition_s = (float)(trs < 0.2 ? 0.2 : (trs > 3 ? 3 : trs));
     EnableWindow(H(ID_TRANS_S), s->join_transition != WSOSD_TRANS_NONE || s->join_transition_out != WSOSD_TRANS_NONE);

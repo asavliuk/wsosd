@@ -881,8 +881,13 @@ static void create_tips(void)
     SendMessageW(g_tip, TTM_SETMAXTIPWIDTH, 0, dpi_scale(420));   /* багаторядкові підказки */
     SendMessageW(g_tip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 30000);
     tip_add(ctl(ID_TAB_HOME), S_TIP_HOME);
-    tip_add(ctl(ID_TRANS), S_TIP_TRANS);
-    tip_add(ctl(ID_TRANS_OUT), S_TIP_TRANS);
+    {
+        static const wsosd_str tn[4] = {S_TIP_TRANS_NONE, S_TIP_TRANS_DISSOLVE, S_TIP_TRANS_BLACK, S_TIP_TRANS_WHITE};
+        for (int i = 0; i < 4; i++) {
+            tip_add(ctl(ID_TRANS_IN0 + i), tn[i]);
+            tip_add(ctl(ID_TRANS_OUT0 + i), tn[i]);
+        }
+    }
     tip_add(ctl(ID_JOBS_LABEL), S_TIP_PARALLEL);
     tip_add(ctl(ID_JOBS), S_TIP_PARALLEL);
     tip_add(ctl(ID_FPS_LABEL), S_TIP_FPS);
@@ -1155,6 +1160,13 @@ static void on_command(HWND h, WPARAM wp, LPARAM lp)
         g_app.theme_mode = id - ID_M_THEME0;
         theme_apply(g_app.theme_mode);
         setwnd_texts();
+        save_config();
+        return;
+    case ID_TRANS_IN0: case ID_TRANS_IN0 + 1: case ID_TRANS_IN0 + 2: case ID_TRANS_IN0 + 3:
+    case ID_TRANS_OUT0: case ID_TRANS_OUT0 + 1: case ID_TRANS_OUT0 + 2: case ID_TRANS_OUT0 + 3:
+        if (id < ID_TRANS_OUT0) g_app.s.join_transition = id - ID_TRANS_IN0;
+        else g_app.s.join_transition_out = id - ID_TRANS_OUT0;
+        trans_buttons_update();
         save_config();
         return;
     case ID_FONT_OTHER:
