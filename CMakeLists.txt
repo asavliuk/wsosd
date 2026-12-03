@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(wsosd VERSION 0.4.17 LANGUAGES C)
+project(wsosd VERSION 0.4.18 LANGUAGES C)
 
 # wsosd — програма лише для Windows x64.
 # Збирати: MSYS2 (UCRT64), Visual Studio (MSVC) або кросс-компілятором MinGW із Linux

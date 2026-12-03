@@ -291,56 +291,57 @@ void theme_draw_button(const DRAWITEMSTRUCT *di, int on_panel)
     SetBkMode(dc, TRANSPARENT);
 
     if (kind == CTRL_TRANS || kind == CTRL_TRANS_ON) {
-        /* значок переходу: ліворуч кадр «до» (синій), праворуч «після» (помаранчевий), посередині — сам перехід:
-           0 — різкий стик, 1 — плавний наплив, 2 — через чорний, 3 — через білий */
+        /* одноколірний значок переходу (кадр-прямокутник):
+           0 — різкий стик (вертикальна риска через кадр), 1 — наплив (заливка, що «розчиняється»),
+           2 — через чорний (залитий нижній трикутник), 3 — через білий (залитий верхній трикутник) */
         int type = (int)((GetWindowLongPtrW(di->hwndItem, GWLP_USERDATA) >> CTRL_ICON_SHIFT) & 0xFF);
         int on = kind == CTRL_TRANS_ON;
-        fill(dc, &r, base);
-        RECT in = r;
-        InflateRect(&in, -dpi_scale(4), -dpi_scale(5));
-        const COLORREF ca = RGB(52, 120, 220), cb = RGB(245, 150, 40);
-        int w = in.right - in.left;
-        for (int x = 0; x < w; x++) {
-            double u = (double)x / (w - 1);   /* 0..1 зліва направо */
-            COLORREF c;
-            if (type == 0) c = u < 0.5 ? ca : cb;
-            else if (type == 1) {
-                double a = u < 0.2 ? 0 : (u > 0.8 ? 1 : (u - 0.2) / 0.6);
-                c = RGB((int)(GetRValue(ca) * (1 - a) + GetRValue(cb) * a), (int)(GetGValue(ca) * (1 - a) + GetGValue(cb) * a),
-                        (int)(GetBValue(ca) * (1 - a) + GetBValue(cb) * a));
-            } else {
-                COLORREF mid = type == 2 ? RGB(0, 0, 0) : RGB(255, 255, 255), e = u < 0.5 ? ca : cb;
-                double d = u < 0.5 ? (u < 0.15 ? 0 : (u - 0.15) / 0.35) : (u > 0.85 ? 0 : (0.85 - u) / 0.35);
-                c = RGB((int)(GetRValue(e) * (1 - d) + GetRValue(mid) * d), (int)(GetGValue(e) * (1 - d) + GetGValue(mid) * d),
-                        (int)(GetBValue(e) * (1 - d) + GetBValue(mid) * d));
+        COLORREF fg = disabled ? g_theme.text_dim : (on ? g_theme.accent : g_theme.text);
+        fill(dc, &r, on ? mix(base, g_theme.accent, 40) : base);
+        int h = r.bottom - r.top;
+        int fw = dpi_scale(22), fh = dpi_scale(12);
+        if (fh > h - dpi_scale(8)) fh = h - dpi_scale(8);
+        int x0 = (r.left + r.right - fw) / 2, y0 = (r.top + r.bottom - fh) / 2, x1 = x0 + fw, y1 = y0 + fh;
+        int pw = dpi_scale(2) > 1 ? dpi_scale(2) - 1 : 1;
+        HPEN pen = CreatePen(PS_SOLID, pw, fg);
+        HBRUSH br = CreateSolidBrush(fg);
+        HGDIOBJ op = SelectObject(dc, pen), ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
+        Rectangle(dc, x0, y0, x1 + 1, y1 + 1);
+        SelectObject(dc, br);
+        if (type == 0) {
+            int cx = (x0 + x1) / 2, ex = dpi_scale(4);
+            RECT ln = {cx - pw / 2 - 1, y0 - ex, cx + pw / 2 + 1, y1 + ex + 1};
+            fill(dc, &ln, fg);
+        } else if (type == 1) {
+            RECT fl = {x0, y0, x0 + fw * 2 / 5, y1 + 1};
+            fill(dc, &fl, fg);
+            /* смужки, що тоншають і коротшають — «розчинення» */
+            int xs = x0 + fw * 2 / 5 + dpi_scale(2);
+            for (int k = 0; k < 3; k++) {
+                int bw = k == 0 ? dpi_scale(2) : 1, inset = fh * (k + 1) / 8;
+                RECT st = {xs, y0 + inset, xs + bw, y1 + 1 - inset};
+                fill(dc, &st, fg);
+                xs += bw + dpi_scale(2) + k;
             }
-            RECT col = {in.left + x, in.top, in.left + x + 1, in.bottom};
-            fill(dc, &col, c);
+        } else {
+            POINT tri[3];
+            if (type == 2) { tri[0].x = x0; tri[0].y = y0; tri[1].x = x0; tri[1].y = y1; tri[2].x = x1; tri[2].y = y1; }
+            else { tri[0].x = x0; tri[0].y = y0; tri[1].x = x1; tri[1].y = y0; tri[2].x = x1; tri[2].y = y1; }
+            Polygon(dc, tri, 3);
         }
-        if (type == 0) {   /* лінія стику */
-            RECT cut = {in.left + w / 2 - 1, in.top - dpi_scale(2), in.left + w / 2 + 1, in.bottom + dpi_scale(2)};
-            fill(dc, &cut, g_theme.text);
-        }
-        /* рамка: вибраний — акцентна товста, інакше тонка */
+        SelectObject(dc, op);
+        SelectObject(dc, ob);
+        DeleteObject(pen);
+        DeleteObject(br);
+        /* рамка кнопки: вибрана — акцентна */
         HBRUSH fr = CreateSolidBrush(on ? g_theme.accent : g_theme.border);
-        RECT o = r;
-        FrameRect(dc, &o, fr);
+        FrameRect(dc, &r, fr);
         if (on) {
-            InflateRect(&o, -1, -1);
-            FrameRect(dc, &o, fr);
+            RECT o = r;
             InflateRect(&o, -1, -1);
             FrameRect(dc, &o, fr);
         }
         DeleteObject(fr);
-        if (disabled) {
-            HBRUSH dim = CreateSolidBrush(base);
-            RECT d2 = in;
-            for (int yy = d2.top; yy < d2.bottom; yy += 2) {
-                RECT ln = {d2.left, yy, d2.right, yy + 1};
-                FillRect(dc, &ln, dim);
-            }
-            DeleteObject(dim);
-        }
         SelectObject(dc, of);
         return;
     }
