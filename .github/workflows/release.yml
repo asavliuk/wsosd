@@ -1,0 +1,46 @@
+name: Випуск
+
+# Після кожного надсилання в main: якщо версії з CMakeLists.txt ще немає серед випусків,
+# збирає пакет UA_OSD-<версія>-win64.zip і створює випуск v<версія> (його бачить автооновлення).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Версія
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(sed -n 's/^project(wsosd VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "exists=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Інструменти
+        if: steps.v.outputs.exists != '1'
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 cmake ninja-build pkg-config unzip zip
+      - name: Збірка
+        if: steps.v.outputs.exists != '1'
+        run: ./tools/build-win64-cross.sh
+      - name: Пакування
+        if: steps.v.outputs.exists != '1'
+        run: |
+          VER=${{ steps.v.outputs.ver }}
+          cd dist && cp -r wsosd-win64 "UA_OSD-$VER"
+          zip -qr9 "UA_OSD-$VER-win64.zip" "UA_OSD-$VER" -x "*/app/wsosd_tests.exe"
+      - name: Випуск
+        if: steps.v.outputs.exists != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=${{ steps.v.outputs.ver }}
+          awk -v h="## $VER" '$0==h{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          gh release create "v$VER" "dist/UA_OSD-$VER-win64.zip" \
+            --target "$GITHUB_SHA" --title "UA_OSD $VER" --notes-file notes.md
