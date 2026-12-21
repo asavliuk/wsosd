@@ -72,7 +72,47 @@ main { padding: 20px 24px 40px; min-width: 0; }
 .win.settings .work { right: 10px; }
 .side { position: absolute; top: 10px; right: 10px; bottom: 10px; width: 380px; transition: opacity .3s, transform .35s; }
 .win.settings .side { opacity: 0; transform: translateX(40px); pointer-events: none; }
-.panel { position: absolute; left: 0; top: 0; width: 330px; height: 382px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: none; overflow: hidden; }
+.panel { position: absolute; left: 0; top: 0; bottom: 18px; width: 330px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; display: none; overflow-y: auto; overflow-x: hidden; font-size: 13px; scrollbar-width: thin; }
+.win.settings .row { left: 342px; }
+.row { transition: left .35s; }
+.pi { display: flex; align-items: center; gap: 6px; min-height: 26px; margin-bottom: 6px; border-radius: 4px; }
+.pi > .lb { width: 132px; flex: none; color: var(--dim); font-size: 12px; line-height: 1.2; }
+.pi .ed { height: 24px; flex: 1; min-width: 0; color: var(--text); overflow: hidden; white-space: nowrap; }
+.pi .ed.num { flex: 0 0 76px; }
+.pi.dis { opacity: .4; }
+.pi.col { flex-direction: column; align-items: flex-start; gap: 4px; }
+.pi.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.pi.fontbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pi .fb { height: 40px; justify-content: center; padding: 0; font-size: 12px; }
+.pi .btn { height: 26px; padding: 0 10px; }
+.pi .btn.wide { flex: 1; justify-content: center; height: 34px; }
+.ed.txt:empty::before { content: attr(data-ph); color: var(--dim); font-style: italic; }
+.ed.txt[contenteditable] { cursor: text; outline: none; }
+.ed.txt[contenteditable]:focus { border-color: var(--accent); }
+.combo { cursor: pointer; justify-content: space-between; }
+.combo::after { content: "▾"; color: var(--dim); margin-left: 6px; }
+.spin { display: inline-flex; flex-direction: column; }
+.spin b { width: 18px; height: 12px; font-size: 7px; border: 1px solid var(--border); background: var(--panel); display: grid; place-items: center; cursor: pointer; font-weight: 400; }
+.spin b:hover { background: var(--accent-soft); }
+.radio .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--dim); display: inline-grid; place-items: center; background: var(--edit); flex: none; }
+.radio .dot.on { border-color: var(--accent); }
+.radio .dot.on::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.slider { flex: 1; height: 22px; position: relative; cursor: pointer; touch-action: none; }
+.slider .tr, .slider .fi { position: absolute; left: 0; top: 10px; height: 3px; border-radius: 2px; }
+.slider .tr { right: 0; background: var(--border); }
+.slider .fi { background: var(--accent); }
+.slider .kn { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.sv { width: 38px; text-align: right; font-size: 12px; color: var(--dim); }
+.phint { color: var(--dim); font-size: 12px; margin: 0 0 8px; line-height: 1.3; }
+.pi .phint { margin: 0; }
+.plab { color: var(--dim); font-size: 12px; margin: 2px 0 3px; }
+.psec { font-weight: 600; font-size: 12px; margin: 10px 0 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
+.logo { position: absolute; aspect-ratio: 1.6; pointer-events: none; }
+.logo svg { width: 100%; height: 100%; display: block; }
+.chap.grp { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); padding: 12px 12px 4px; cursor: default; }
+.chap.grp:hover { background: none; }
+.ctx div { cursor: pointer; }
 .win.settings .panel { display: block; }
 .preview { position: absolute; left: 0; top: 0; right: 0; height: 382px; border-radius: 6px; overflow: hidden; background: #000; transition: left .35s; }
 .win.settings .preview { left: 342px; }
@@ -82,7 +122,7 @@ main { padding: 20px 24px 40px; min-width: 0; }
 .osd span { position: absolute; white-space: pre; transition: filter .3s, opacity .3s; }
 .osd span.hid { opacity: 0; }
 .osd span.blur { filter: blur(7px); opacity: .9; }
-.srtl { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 600 13px "Consolas", monospace; color: #fff; text-shadow: 0 0 3px #000; }
+.srtl { white-space: nowrap; position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 600 13px "Consolas", monospace; color: #fff; text-shadow: 0 0 3px #000; }
 .grid { position: absolute; inset: 0; display: none; grid-template-columns: repeat(30, 1fr); grid-template-rows: repeat(12, 1fr); }
 .grid.on { display: grid; }
 .grid div { border: 1px solid rgba(255,255,255,.14); cursor: pointer; }
@@ -131,7 +171,8 @@ main { padding: 20px 24px 40px; min-width: 0; }
 .sizes { position: absolute; top: 376px; left: 0; right: 0; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
 .sizes .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .sizes .btn { justify-content: center; padding: 0; }
-.sizes .line2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.sizes .line2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; min-width: 0; }
+#sizeFps { overflow: hidden; white-space: nowrap; min-width: 0; width: 0; flex: 1 1 0 !important; font-size: 12px; }
 .ed { height: 26px; border: 1px solid var(--border); border-radius: 4px; background: var(--edit); padding: 0 6px; display: inline-flex; align-items: center; min-width: 54px; color: var(--dim); }
 .bottom { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: 36% 1fr; gap: 6px; }
 .bottom .btn { height: 38px; justify-content: center; }
@@ -165,7 +206,9 @@ main { padding: 20px 24px 40px; min-width: 0; }
 @keyframes pulse { 0%,100% { outline: 0 solid transparent; } 50% { outline: 6px solid var(--accent-soft); } }
 .keycap { position: absolute; right: 16px; bottom: 16px; z-index: 21; background: #202024; color: #fff; border-radius: 10px; padding: 8px 16px; font-weight: 700; font-size: 18px; opacity: 0; transition: .25s; }
 .keycap.on { opacity: 1; }
-.hk { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hk { width: 100%; border-collapse: collapse; font-size: 12px; }
+.hk td:first-child { white-space: nowrap; width: 1%; }
+.hk kbd { font-size: 11px; }
 .hk td { padding: 3px 6px; border-bottom: 1px solid var(--border); }
 .hk tr.flash td { background: var(--accent-soft); }
 @media (prefers-reduced-motion: reduce) { .cursor, .hl { transition: none; } .hl { animation: none; } }
@@ -187,7 +230,7 @@ main { padding: 20px 24px 40px; min-width: 0; }
     <div class="wrap" id="wrap">
       <div class="stage" id="stage">
         <div class="win" id="win">
-          <div class="titlebar">UA_OSD 0.4.19 — NFKIYVHX<span class="wb">—□✕</span></div>
+          <div class="titlebar">UA_OSD 0.4.20 — NFKIYVHX<span class="wb">—□✕</span></div>
           <div class="tabs" id="tabs"></div>
           <div class="body">
             <div class="work" id="work">
@@ -195,7 +238,8 @@ main { padding: 20px 24px 40px; min-width: 0; }
               <div class="preview" id="preview">
                 <div class="frame"><div class="sky" id="sky"></div></div>
                 <div class="osd" id="osd"></div>
-                <div class="srtl" id="srt">Signal:4  Ch:1  Delay:22ms  Bitrate:25.0Mbps  Distance:1.2km</div>
+                <div class="srtl" id="srt"></div>
+                <div class="logo" id="logo" style="display:none"><svg viewBox="0 0 80 50"><rect x="1" y="1" width="78" height="48" rx="9" fill="#0057b7"/><path d="M1 25 H79 V40 Q79 49 70 49 H10 Q1 49 1 40 Z" fill="#ffd700"/><text x="40" y="33" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="22" fill="#fff" stroke="#000" stroke-width=".6">UA</text></svg></div>
                 <div class="grid" id="grid"></div>
                 <div class="toast" id="toast">Скріншот зроблено — AvatarG0003_01m12.4s.png</div>
               </div>
@@ -235,7 +279,7 @@ main { padding: 20px 24px 40px; min-width: 0; }
               </div>
               <div class="sizes" id="sizes">
                 <div class="grid5" id="sizeBtns"></div>
-                <div class="line2"><span class="label">Свій, МБ</span><span class="ed">—</span><span class="label">Макс. к/с</span><span class="ed" style="flex:1">60 — найплавніше</span></div>
+                <div class="line2"><span id="sizeCustomW" style="display:inline-flex;gap:8px;align-items:center"><span class="label">Свій, МБ</span><span class="ed txt" id="sizeCustom" contenteditable="true" spellcheck="false" data-ph="—"></span></span><span id="sizeFpsW" style="display:inline-flex;gap:8px;align-items:center;flex:1;min-width:0"><span class="label">Макс. к/с</span><span class="ed combo" id="sizeFps" style="flex:1;color:var(--text)"></span></span></div>
               </div>
               <div class="bottom">
                 <button class="btn" id="bShow">Показати в папці</button>
@@ -243,10 +287,11 @@ main { padding: 20px 24px 40px; min-width: 0; }
               </div>
             </div>
             <div class="ctx" id="ctx">
-              <div>Відкрити<span class="label">Enter</span></div><div>Показати в папці</div><div>Перерендерити</div>
-              <hr><div>Надіслати в WhatsApp</div><div>Надіслати в Signal</div><div>Копіювати файл<span class="label">Ctrl+C</span></div>
-              <hr><div>Перейменувати<span class="label">F2</span></div><div>Метадані…</div><div>Властивості</div>
-              <div>Перемістити в Кошик</div><div>Прибрати з черги<span class="label">Del</span></div>
+              <div id="mOpen">Відкрити відео<span class="label">Enter</span></div><div id="mShow">Показати в папці</div><div id="mRe">Перерендерити</div>
+              <hr><div id="mWa">Надіслати в WhatsApp</div><div id="mSig">Надіслати в Signal</div><div id="mCopy">Копіювати файл<span class="label">Ctrl+C</span></div>
+              <hr><div id="mRen">Перейменувати<span class="label">F2</span></div><div id="mMeta">Метадані…</div><div id="mProps">Властивості</div>
+              <div id="mDel">Перемістити в Кошик</div>
+              <hr><div id="mRem">Прибрати з черги<span class="label">Del</span></div><div id="mAll">Позначити всі</div><div id="mNone">Зняти всі позначки</div>
             </div>
             <div class="status" id="status">Перетягніть сюди відео DVR або папку</div>
           </div>
@@ -333,21 +378,185 @@ const TI = [  /* одноколірні значки переходів */
 ];
 const TNAMES = ["Без переходу", "Наплив", "Через чорний", "Через білий"];
 
+/* ---------------- налаштування: модель і панелі ---------------- */
+const C = {
+  osdOn: true, font: 0, other: 0, fontFile: "", offX: 0, offY: 0, scale: 1, delay: 0, speed: 1,
+  srtOn: true, srtF: [1, 0, 0, 1, 1, 1, 1], srtX: 2, srtY: 95, srtScale: 0.6, srtAlign: 0,
+  logoOn: false, logoFile: "", logoOp: 100, logoSize: 12, logoMargin: 3, logoPos: 1, logoBlend: 0,
+  intro: "intro.mp4", outro: "outro.mp4", transS: 0.5,
+  device: 0, codec: 0, encoder: 0, rate: 0, quality: 22, bitrate: 40, preset: "", height: 0,
+  hwdec: true, audio: true, mode: 0, chroma: 0, jobs: 1,
+  suffix: "_osd", container: 0, byDate: false, outDir: "",
+  lang: 0, theme: 0, updAuto: true, fps: 0,
+};
+const OPT = {
+  other: ["—", "KISS / FETtec", "PX4", "EmuFlight", "Quicksilver", "Rotorflight", "dRehmFlight", "LibrePilot / Tau Labs"],
+  device: ["Авто (відеокарта, якщо є)", "Відеокарта (GPU)", "Процесор (CPU)"],
+  codec: ["H.264 (AVC)", "H.265 (HEVC)", "AV1"],
+  encoder: ["Авто (за пристроєм і кодеком)", "h264_nvenc", "hevc_nvenc", "av1_nvenc", "h264_qsv", "h264_amf", "libx264", "libx265", "libsvtav1"],
+  height: ["Як у джерела", "480p", "720p", "1080p", "1440p", "2160p"],
+  logoPos: ["Зліва вгорі", "Справа вгорі", "Зліва внизу", "Справа внизу", "По центру"],
+  logoBlend: ["Звичайний", "Множення (Multiply)", "Екран (Screen)", "Перекриття (Overlay)", "Різниця (Difference)",
+              "Інверсія (Invert)", "Освітлення (Lighten)", "Затемнення (Darken)", "Додавання (Add)"],
+  srtAlign: ["По лівому краю", "По центру", "По правому краю"],
+  container: ["auto", "mp4", "mov", "mkv", "webm"],
+  lang: ["Українська", "English"],
+  theme: ["Як у системі", "Світла", "Темна"],
+  fps: ["Як у джерела — найплавніше", "60 к/с", "30 к/с — рекомендовано", "25 к/с — найменший файл, найшвидше"],
+  rate: ["Якість", "Бітрейт"],
+  mode: ["Відео з OSD", "Лише OSD, прозорий фон", "Лише OSD, хромакей"],
+};
+const CHROMA = ["#00ff00", "#0047ff", "#ff00ff"];
+const BLEND = ["normal", "multiply", "screen", "overlay", "difference", "normal", "lighten", "darken", "plus-lighter"];
+const SRTN = ["Час польоту", "Батарея VTX", "Батарея окулярів", "Сигнал", "Затримка", "Бітрейт", "Відстань"];
+const SRTF = [() => "Time:" + fmt(S.t), () => "VTX:15.8V", () => "Gog:7.9V", () => "Signal:4", () => "Delay:22ms",
+              () => "Bitrate:25.0Mbps", () => "Distance:1.2km"];
+const HOTKEYS = [["F1", "Інструкція"], ["Ctrl+O", "Додати файли"], ["Ctrl+Shift+O", "Додати папку"], ["F5", "Старт / стоп рендеру (також Ctrl+Enter)"],
+  ["Ctrl+,", "Налаштування"], ["Пробіл", "Грати / пауза"], ["I / O", "Початок / кінець відрізка на поточному кадрі"], ["X", "Скасувати підрізку"],
+  ["← →", "Перемотати на 2 с"], ["Shift / Ctrl + ← →", "Перемотати на 10 с / 0,1 с"], ["Home / End", "На початок / кінець"],
+  ["F12", "Скріншот кадру (PNG + буфер обміну)"], ["M", "Сховати комірки"], ["B", "Розмити вшитий OSD"], ["F", "Лише OSD (швидко)"],
+  ["Delete", "Прибрати файл із черги"], ["F2", "Перейменувати файл"], ["Enter", "Відкрити файл"], ["Ctrl+C", "Скопіювати файл"],
+  ["Ctrl+A", "Позначити всі / зняти позначки"], ["Подвійний клік", "Позначити / зняти файл"]];
+
+/* елементи панелей; d — пояснення (стає кроком інструкції), t — заголовок кроку */
+const PANELS = [
+  [ /* 0 OSD */
+    { k: "chk", id: "oOn", l: "Показувати OSD", v: "osdOn", d: "Вмикає накладання OSD з файлу .osd. Вимкніть, якщо потрібні лише телеметрія SRT, лого чи стиснення." },
+    { k: "head", l: "Шрифт OSD" },
+    { k: "fonts", id: "oFonts", t: "Шрифт OSD", d: "«Авто» (рекомендовано) бере шрифт за польотним контролером, записаним у .osd. Betaflight, INAV, ArduPilot — вбудований шрифт примусово. Якщо шрифт не відповідає .osd, рядок стану підкаже, який вибрати." },
+    { k: "combo", id: "oOther", l: "Інша прошивка", v: "other", o: OPT.other, d: "Символи для інших прошивок: EmuFlight, Rotorflight, Quicksilver і PX4 використовують таблицю Betaflight, KISS / FETtec — таблицю KISS. dRehmFlight і LibrePilot / Tau Labs не мають власного MSP OSD — береться таблиця Betaflight." },
+    { k: "file", id: "oFile", v: "fontFile", ph: "або свій PNG-шрифт (необов'язково)", b: [["oFileB", "Файл…"], ["oFolderB", "Папка…"]], t: "Свій шрифт", d: "Свій шрифт — файл PNG («Файл…») або папка зі шрифтами PNG («Папка…»). Необов'язково: вбудованих шрифтів вистачає майже завжди." },
+    { k: "num", id: "oOffX", l: "Зсув X", v: "offX", min: -2000, max: 2000, st: 10, t: "Зсув і масштаб", sel: "#oOffX_r,#oOffY_r,#oScale_r", d: "Зсув X / Y у пікселях і масштаб пересувають та збільшують увесь OSD, якщо він не збігається з краями кадру. Зміни видно на перегляді одразу." },
+    { k: "num", id: "oOffY", l: "Зсув Y", v: "offY", min: -2000, max: 2000, st: 10 },
+    { k: "num", id: "oScale", l: "Масштаб", v: "scale", min: 0.5, max: 2, st: 0.05, dp: 2 },
+    { k: "num", id: "oDelay", l: "Затримка OSD, мс", v: "delay", min: -10000, max: 10000, st: 50, d: "Якщо OSD відстає від картинки або випереджає її — зсуньте його в часі (мс; від'ємне значення — раніше)." },
+    { k: "num", id: "oSpeed", l: "Швидкість OSD", v: "speed", min: 0.9, max: 1.1, st: 0.001, dp: 4, d: "Розтягує чи стискає OSD у часі, коли він поступово «розходиться» з відео до кінця польоту. 1.0000 — без змін." },
+    { k: "btns", id: "oReset", b: [["oCenter", "Скинути положення"], ["oResetT", "Скинути час"]], t: "Скинути", d: "«Скинути положення» повертає зсув і масштаб, «Скинути час» — затримку й швидкість." },
+  ],
+  [ /* 1 SRT */
+    { k: "chk", id: "sOn", l: "Показувати SRT", v: "srtOn", d: "Рядок телеметрії з файлу .srt, який окуляри Walksnail пишуть поруч із відео." },
+    { k: "fields", id: "sFields", t: "Поля телеметрії", d: "Які поля показувати: час польоту, батарея VTX і окулярів, сигнал, затримка, бітрейт, відстань. Перегляд оновлюється одразу." },
+    { k: "num", id: "sX", l: "Позиція X, %", v: "srtX", min: 0, max: 100, st: 1, t: "Положення й розмір", sel: "#sX_r,#sY_r,#sScale_r", d: "Позиція X / Y у відсотках кадру і масштаб шрифту рядка SRT." },
+    { k: "num", id: "sY", l: "Позиція Y, %", v: "srtY", min: 5, max: 100, st: 1 },
+    { k: "num", id: "sScale", l: "Масштаб", v: "srtScale", min: 0.2, max: 2, st: 0.05, dp: 2 },
+    { k: "combo", id: "sAlign", l: "Вирівнювання", v: "srtAlign", o: OPT.srtAlign, d: "Яким краєм рядок прив'язано до позиції X: лівим, центром чи правим. Для рядка посередині кадру виберіть «По центру» і X = 50." },
+  ],
+  [ /* 2 Лого */
+    { k: "chk", id: "lOn", l: "Показувати лого", v: "logoOn", d: "Накладає ваше лого поверх відео." },
+    { k: "file", id: "lFile", l: "Файл лого", v: "logoFile", b: [["lPick", "Вибрати…"], ["lClear", "×"]], d: "PNG, SVG, GIF (і анімований), PSD, JPG — прозорість зберігається. «×» прибирає лого. Файл можна й просто перетягнути у вікно програми." },
+    { k: "hint", l: "PNG, SVG, GIF (і анімований), PSD, JPG; прозорість зберігається" },
+    { k: "slider", id: "lOp", l: "Непрозорість", v: "logoOp", min: 5, max: 100, u: "%", t: "Непрозорість, розмір, відступ", sel: "#lOp_r,#lSize_r,#lMargin_r", d: "Повзунки: непрозорість, розмір у відсотках висоти кадру й відступ від краю." },
+    { k: "slider", id: "lSize", l: "Розмір, % висоти", v: "logoSize", min: 2, max: 60, u: "%" },
+    { k: "slider", id: "lMargin", l: "Відступ від краю", v: "logoMargin", min: 0, max: 20, u: "%" },
+    { k: "combo", id: "lPos", l: "Положення", v: "logoPos", o: OPT.logoPos, d: "Кут кадру або центр." },
+    { k: "combo", id: "lBlend", l: "Режим накладання", v: "logoBlend", o: OPT.logoBlend, d: "Як лого змішується з картинкою — як шари у Photoshop: звичайний, множення, екран, перекриття, різниця, інверсія, освітлення, затемнення, додавання." },
+    { k: "hint", l: "Файл лого можна перетягнути у вікно" },
+  ],
+  [ /* 3 Заставки */
+    { k: "file", id: "iIntro", l: "Відео на початку", v: "intro", b: [["iIntroB", "…"], ["iIntroX", "×"]], d: "Відео, яке додається перед кожним польотом (наприклад, заставка каналу) і склеюється з ним в один файл. «…» — вибрати, «×» — не вставляти." },
+    { k: "trans", id: "tIn", l: "Перехід у відео", w: 0, d: "Як заставка переходить у політ: без переходу, наплив, через чорний, через білий. Наплив робить ролик коротшим на тривалість переходу. Під панеллю видно, як це виглядає.", wait: "tIn" },
+    { k: "trans", id: "tOut", l: "Перехід з відео", w: 1, d: "Так само — для переходу з польоту у відео в кінці." },
+    { k: "file", id: "iOutro", l: "Відео в кінці", v: "outro", b: [["iOutroB", "…"], ["iOutroX", "×"]], d: "Відео, яке додається після кожного польоту. «×» — не вставляти." },
+    { k: "num", id: "iTransS", l: "Тривалість переходу, с", v: "transS", min: 0.1, max: 3, st: 0.1, dp: 1, dis: () => !S.trans[0] && !S.trans[1], d: "Тривалість переходу в секундах. Недоступна, коли обидва переходи — «Без переходу»." },
+    { k: "hint", l: "Додаються до і після кожного відео й склеюються в один файл" },
+    { k: "demo", id: "tdemo" },
+  ],
+  [ /* 4 Кодування */
+    { k: "combo", id: "eDev", l: "Пристрій", v: "device", o: OPT.device, d: "Чим кодувати: «Авто» — відеокарта, якщо є, інакше процесор." },
+    { k: "combo", id: "eCodec", l: "Кодек", v: "codec", o: OPT.codec, d: "H.264 — відтворюється всюди; H.265 — менший файл за тієї ж якості; AV1 — ще менший, але потрібна новіша відеокарта." },
+    { k: "combo", id: "eEnc", l: "Кодер", v: "encoder", o: OPT.encoder, t: "Кодер", sel: "#eEnc_r,#eInfo_r", d: "Конкретний кодер — для досвідчених. Список перевіряється на вашому ПК, коли відкриваєте вкладку: недоступних тут немає. Рядок нижче показує, що буде використано." },
+    { k: "info", id: "eInfo", f: () => "Буде використано: " + encName() },
+    { k: "radio", id: "eRate", v: "rate", o: OPT.rate, t: "Якість або бітрейт", sel: "#eRate_r,#eQ_r,#eBr_r", d: "Як задавати якість: CRF — стала якість, розмір файлу залежить від сцени (менше число — краще й більший файл, 18–23 — добре); або сталий бітрейт у Мбіт/с. Неактивне поле сіре." },
+    { k: "num", id: "eQ", l: "Якість (CRF, менше — краще)", v: "quality", min: 0, max: 63, st: 1, dis: () => C.rate === 1 },
+    { k: "num", id: "eBr", l: "Бітрейт, Мбіт/с", v: "bitrate", min: 1, max: 400, st: 1, dis: () => C.rate === 0 },
+    { k: "edit", id: "ePreset", l: "Пресет", v: "preset", ph: "типовий", d: "Пресет кодера, наприклад p5 для NVENC або medium для x264. Порожньо — типовий. Під час зміни кодера скидається, бо в кожного кодера свої пресети." },
+    { k: "combo", id: "eH", l: "Роздільність", v: "height", o: OPT.height, d: "«Як у джерела» або інша висота кадру: 480p…2160p (зменшення чи апскейл)." },
+    { k: "chk", id: "eHw", l: "Апаратне декодування", v: "hwdec", d: "Декодує вхідне відео на відеокарті — швидше. Вимкніть, якщо бачите помилки декодування." },
+    { k: "chk", id: "eAudio", l: "Зберігати звук", v: "audio", d: "Копіює звукову доріжку з DVR у результат." },
+    { k: "head", l: "Що рендерити" },
+    { k: "radio", id: "eMode", v: "mode", o: OPT.mode, col: true, t: "Що рендерити", d: "«Відео з OSD» — звичайний результат. «Лише OSD, прозорий фон» — OSD з альфа-каналом для монтажу. «Лише OSD, хромакей» — OSD на однотонному тлі. Перегляд показує, як це виглядатиме." },
+    { k: "color", id: "eChroma", l: "Колір фону", dis: () => C.mode !== 2, d: "Колір тла для хромакею (типово зелений). Доступний лише в режимі «Лише OSD, хромакей»." },
+    { k: "num", id: "eJobs", l: "Відео одночасно", v: "jobs", min: 1, max: 8, st: 1, d: "Скільки відео обробляти одночасно. 1 — по черзі: найкраще для відеокарти та ноутбуків. 2–3 — швидше на потужному процесорі (8+ ядер), якщо кодує процесор. Більше — не швидше." },
+    { k: "hint", l: "1 — по черзі (найкраще для відеокарти); 2–3 — швидше на потужному процесорі" },
+  ],
+  [ /* 5 Вихід */
+    { k: "edit", id: "uSuf", l: "Суфікс імені файлу", v: "suffix", ph: "без суфікса", t: "Суфікс імені", sel: "#uSuf_r,#uEx_r", d: "Додається до імені готового файлу: AvatarG0001.mp4 → AvatarG0001_osd.mp4. Унизу панелі — приклад повного шляху. Поле можна редагувати просто тут." },
+    { k: "combo", id: "uCont", l: "Контейнер", v: "container", o: OPT.container, d: "Формат файлу: auto (як у джерела), mp4, mov, mkv або webm." },
+    { k: "chk", id: "uDate", l: "Розкладати по папках за датою (дд.мм.рр)", v: "byDate", d: "Кладе результати в підпапки за датою польоту, наприклад 22.11.26." },
+    { k: "file", id: "uDir", l: "Папка результатів", v: "outDir", ph: "поруч із кожним відео", b: [["uDirB", "…"]], d: "Куди зберігати результати й скріншоти. Порожньо — поруч із кожним відео." },
+    { k: "hint", l: "Якщо порожньо — поруч із кожним відео" },
+    { k: "info", id: "uEx", f: exampleOut },
+  ],
+  [ /* 6 Програма */
+    { k: "combo", id: "pLang", l: "Мова", v: "lang", o: OPT.lang, d: "Мова інтерфейсу: українська або англійська. Змінюється одразу, без перезапуску." },
+    { k: "combo", id: "pTheme", l: "Тема", v: "theme", o: OPT.theme, d: "Як у системі, світла або темна. Спробуйте — ця сторінка перемкне тему разом з макетом." },
+    { k: "btns", id: "pGuide", b: [["bGuide", "Інструкція (відкриється в браузері) — F1"]], prim: true, t: "Інструкція", key: "F1", d: "Відкриває цю інструкцію в браузері. Клавіша F1 — з будь-якого місця програми." },
+    { k: "head", l: "Гарячі клавіші" },
+    { k: "hk", id: "hkTable", t: "Гарячі клавіші", d: "Повний список клавіш. Натисніть на клавіатурі Пробіл, I, O, X, F, M, B, F5 або F12 — макет відреагує, а рядок у таблиці підсвітиться." },
+    { k: "head", l: "Оновлення" },
+    { k: "info", id: "pVer", f: () => "UA_OSD 0.4.20 · NFKIYVHX · Windows x64" },
+    { k: "btns", id: "pUpd", b: [["bUpd", "Перевірити оновлення"]], t: "Перевірити оновлення", d: "Перевіряє GitHub Releases. Якщо є нова версія — покаже, що нового, завантажить архів, а запускач UA_OSD.exe замінить папку app під час наступного запуску. Налаштування зберігаються, черга — ні." },
+    { k: "chk", id: "pAuto", l: "Перевіряти автоматично (раз на добу)", v: "updAuto", d: "Раз на добу, під час запуску, програма сама перевіряє, чи є нова версія." },
+    { k: "info", id: "pUpdSt", f: () => S.upd || "" },
+  ],
+];
+const TABNAMES = ["OSD", "SRT", "Лого", "Заставки", "Кодування", "Вихід", "Програма"];
+let ITEM = {}, RADIO = {};
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function fmtNum(it) { const v = C[it.v]; return it.dp ? v.toFixed(it.dp) : String(Math.round(v)); }
+function isDis(it) { return !!(it.dis && it.dis()); }
+function encName() {
+  if (C.encoder) return OPT.encoder[C.encoder];
+  const cpu = C.device === 2;
+  return (cpu ? ["libx264", "libx265", "libsvtav1"] : ["h264_nvenc", "hevc_nvenc", "av1_nvenc"])[C.codec] + (cpu ? " (процесор)" : " (відеокарта)");
+}
+function exampleOut() {
+  const ext = C.container ? OPT.container[C.container] : "mp4";
+  return "Приклад: " + (C.outDir || "…\\папка з відео") + (C.byDate ? "\\22.11.26" : "") + "\\AvatarG0001" + C.suffix + "." + ext;
+}
+
+function itemHTML(it) {
+  const r = (inner, extra) => '<div class="pi' + (isDis(it) ? " dis" : "") + (extra || "") + '" id="' + it.id + '_r">' + inner + "</div>";
+  const lb = it.l ? '<span class="lb">' + it.l + "</span>" : "";
+  const btn = (b) => b.map(([id, t]) => '<button class="btn' + (it.prim ? " prim wide" : "") + '" id="' + id + '">' + t + "</button>").join("");
+  switch (it.k) {
+    case "head": return '<div class="psec">' + it.l + "</div>";
+    case "hint": return '<div class="phint">' + it.l + "</div>";
+    case "info": return r('<span class="phint" id="' + it.id + '">' + esc(it.f()) + "</span>");
+    case "chk": return r('<span class="chk" id="' + it.id + '"><span class="box' + (C[it.v] ? " on" : "") + '"></span>' + it.l + "</span>");
+    case "combo": return r(lb + '<span class="ed combo" id="' + it.id + '">' + esc(it.o[C[it.v]]) + "</span>");
+    case "num": return r(lb + '<span class="ed num" id="' + it.id + '">' + fmtNum(it) + '</span><span class="spin"><b data-n="' + it.id + '" data-d="1">▲</b><b data-n="' + it.id + '" data-d="-1">▼</b></span>');
+    case "edit": return r(lb + '<span class="ed txt" contenteditable="true" spellcheck="false" data-ph="' + (it.ph || "") + '" id="' + it.id + '">' + esc(C[it.v]) + "</span>");
+    case "file": return (it.l ? '<div class="plab">' + it.l + "</div>" : "") + r('<span class="ed txt" data-ph="' + (it.ph || "") + '" id="' + it.id + '">' + esc(C[it.v]) + "</span>" + btn(it.b));
+    case "btns": return r(btn(it.b));
+    case "slider": { const p = (C[it.v] - it.min) / (it.max - it.min) * 100;
+      return r(lb + '<span class="slider" id="' + it.id + '"><span class="tr"></span><span class="fi" style="width:' + p + '%"></span><span class="kn" style="left:' + p + '%"></span></span><span class="sv">' + C[it.v] + it.u + "</span>"); }
+    case "radio": return r(it.o.map((t, i) => '<span class="chk radio" id="' + it.id + i + '"><span class="dot' + (C[it.v] === i ? " on" : "") + '"></span>' + t + "</span>").join(""), it.col ? " col" : "");
+    case "fonts": return r(["Авто", "Betaflight", "INAV", "ArduPilot"].map((t, i) => '<button class="btn fb' + (C.font === i ? " prim" : "") + '" id="oF' + i + '">' + t + "</button>").join(""), " fontbtns");
+    case "fields": return r(SRTN.map((t, i) => '<span class="chk" id="sF' + i + '"><span class="box' + (C.srtF[i] ? " on" : "") + '"></span>' + t + "</span>").join(""), " fields");
+    case "trans": return '<div class="plab">' + it.l + "</div>" + r('<span class="ticons" id="' + it.id + '"></span>');
+    case "color": return r(lb + '<button class="btn" id="' + it.id + '"><span class="sw" style="background:' + CHROMA[C.chroma] + '"></span>Вибрати…</button>');
+    case "hk": return r('<table class="hk" id="hkTable">' + HOTKEYS.map((h) => '<tr data-k="' + h[0] + '"><td><kbd>' + h[0] + "</kbd></td><td>" + h[1] + "</td></tr>").join("") + "</table>");
+    case "demo": return '<div class="tdemo" id="tdemo"><div class="a">ІНТРО</div><div class="b"></div><div class="c"></div></div>';
+  }
+  return "";
+}
+
 function renderPanel() {
   const p = $("panel");
   const t = S.tab;
-  const box = (on) => '<span class="box' + (on ? " on" : "") + '"></span>';
-  if (t === 0) p.innerHTML = '<div class="ptitle">OSD</div><div class="fontbtns" id="fontBtns"><button class="btn prim">Авто</button><button class="btn">Betaflight</button><button class="btn">INAV</button><button class="btn">ArduPilot</button></div>' +
-    '<div class="pline"><span class="label">Інша прошивка</span><span class="ed" id="otherFw" style="flex:1">— (KISS / FETtec, PX4…)</span></div>' +
-    '<div class="pline"><span class="label">Зсув X / Y</span><span class="ed">0</span><span class="ed">0</span></div><div class="pline"><span class="label">Масштаб</span><span class="ed" style="flex:1">100 %</span></div>' +
-    '<div class="pline"><span class="label">Затримка OSD, мс</span><span class="ed">0</span></div><div class="pline"><span class="label">Швидкість OSD</span><span class="ed">1.000</span></div>';
-  else if (t === 1) p.innerHTML = '<div class="ptitle">SRT</div><div class="pline">' + box(true) + 'Показувати SRT</div><div class="pline"><span class="label">Вирівнювання</span><span class="ed" style="flex:1">По центру</span></div><div class="pline"><span class="label">Поля</span><span class="ed" style="flex:1">час, сигнал, затримка, бітрейт, відстань</span></div>';
-  else if (t === 2) p.innerHTML = '<div class="ptitle">Лого</div><div class="pline">' + box(true) + 'Показувати лого</div><div class="pline"><span class="label">Файл</span><span class="ed" style="flex:1">logo.png</span><button class="btn">Вибрати…</button></div><div class="pline"><span class="label">Непрозорість</span><span class="ed">80 %</span></div><div class="pline"><span class="label">Накладання</span><span class="ed" style="flex:1">Звичайне</span></div><div class="label">PNG, SVG, GIF, PSD, JPG — файл можна просто перетягнути у вікно</div>';
-  else if (t === 3) {
-    p.innerHTML = '<div class="ptitle">Заставки</div>' +
-      '<div class="label">Відео на початку → <b>перехід у відео</b></div><div class="pline" style="margin-top:4px"><span class="ed" style="flex:1">intro.mp4</span><span class="ticons" id="tIn"></span></div>' +
-      '<div class="label"><b>Перехід з відео</b> → відео в кінці</div><div class="pline" style="margin-top:4px"><span class="ticons" id="tOut"></span><span class="ed" style="flex:1">outro.mp4</span></div>' +
-      '<div class="pline"><span class="label">Тривалість, с</span><span class="ed">0.5</span></div><div class="tdemo" id="tdemo"><div class="a">ІНТРО</div><div class="b"></div><div class="c"></div></div>';
+  if (t < 0) { p.innerHTML = ""; return; }
+  const keep = p.dataset.tab === String(t) ? p.scrollTop : 0;
+  ITEM = {}; RADIO = {};
+  PANELS[t].forEach((it) => {
+    if (it.id) ITEM[it.id] = it;
+    if (it.k === "radio") it.o.forEach((_, i) => (RADIO[it.id + i] = { it, i }));
+  });
+  p.innerHTML = '<div class="ptitle">' + TABNAMES[t] + "</div>" + PANELS[t].map(itemHTML).join("");
+  p.dataset.tab = t;
+  p.scrollTop = keep;
+  if (t === 3) {
     [["tIn", 0], ["tOut", 1]].forEach(([id, k]) => {
       TI.forEach((svg, i) => {
         const b = document.createElement("span");
@@ -355,20 +564,151 @@ function renderPanel() {
         b.title = TNAMES[i];
         b.id = id + i;
         b.innerHTML = svg;
-        b.onclick = () => { S.trans[k] = i; renderPanel(); demoTransition(i); userDid(id + i); };
         $(id).appendChild(b);
       });
     });
     demoTransition(S.trans[0]);
   }
-  else if (t === 4) p.innerHTML = '<div class="ptitle">Кодування</div><div class="pline"><span class="label">Пристрій</span><span class="ed" style="flex:1">Авто (відеокарта, якщо є)</span></div><div class="pline"><span class="label">Кодек</span><span class="ed" style="flex:1">H.264</span></div><div class="pline"><span class="label">Якість (CRF)</span><span class="ed">22</span></div><div class="pline"><span class="label">Роздільність</span><span class="ed" style="flex:1">як у джерела</span></div><div class="pline"><span class="label">Відео одночасно</span><span class="ed">1</span></div><div class="label">Буде використано: h264_nvenc (відеокарта)</div>';
-  else if (t === 5) p.innerHTML = '<div class="ptitle">Вихід</div><div class="pline"><span class="label">Суфікс імені</span><span class="ed" style="flex:1">_osd</span></div><div class="pline">' + box(true) + 'Розкладати по папках за датою (дд.мм.рр)</div><div class="label">Папка результатів</div><div class="pline"><span class="ed" style="flex:1">D:\\FPV\\Рендер</span><button class="btn">…</button></div><div class="label">Якщо порожньо — поруч із кожним відео</div>';
-  else if (t === 6) p.innerHTML = '<div class="ptitle">Програма</div><div class="pline"><span class="label">Мова</span><span class="ed" style="flex:1">Українська</span></div><div class="pline"><span class="label">Тема</span><span class="ed" style="flex:1">Як у системі</span></div><button class="btn prim" id="bGuide" style="width:100%;justify-content:center;margin-bottom:10px">Інструкція (у браузері) — F1</button><table class="hk" id="hkTable"></table><div class="pline" style="margin-top:10px"><button class="btn" id="bUpd">Перевірити оновлення</button>' + box(true) + '<span class="label">раз на добу</span></div>';
-  if (t === 6) {
-    const rows = [["Пробіл", "Грати / пауза"], ["I / O", "Початок / кінець відрізка"], ["F12", "Скріншот"], ["F5", "Старт / стоп"], ["M", "Сховати комірки"], ["Delete", "Прибрати з черги"]];
-    $("hkTable").innerHTML = rows.map((r) => '<tr data-k="' + r[0] + '"><td><kbd>' + r[0] + "</kbd></td><td>" + r[1] + "</td></tr>").join("");
+}
+
+/* дії кнопок панелей */
+const ACT = {
+  oFileB: () => (C.fontFile = "D:\\Fonts\\WS_BFx4_Europa_24.png"),
+  oFolderB: () => (C.fontFile = "D:\\Fonts\\walksnail"),
+  oCenter: () => { C.offX = 0; C.offY = 0; C.scale = 1; },
+  oResetT: () => { C.delay = 0; C.speed = 1; },
+  lPick: () => { C.logoFile = "logo.png"; C.logoOn = true; },
+  lClear: () => { C.logoFile = ""; C.logoOn = false; },
+  iIntroB: () => (C.intro = "intro.mp4"), iIntroX: () => (C.intro = ""),
+  iOutroB: () => (C.outro = "outro.mp4"), iOutroX: () => (C.outro = ""),
+  eChroma: () => (C.chroma = (C.chroma + 1) % CHROMA.length),
+  uDirB: () => (C.outDir = C.outDir ? "" : "D:\\FPV\\Рендер"),
+  bGuide: () => toast("Інструкцію відкрито в браузері — ви саме в ній"),
+  bUpd: () => { S.upd = "Перевіряю оновлення…"; setTimeout(() => { S.upd = "У вас остання версія (0.4.20)"; if (S.tab === 6) renderPanel(); }, 1200); },
+};
+for (let i = 0; i < 4; i++) ACT["oF" + i] = () => (C.font = i);
+for (let i = 0; i < 7; i++) ACT["sF" + i] = () => (C.srtF[i] = C.srtF[i] ? 0 : 1);
+for (let i = 0; i < 4; i++) {
+  ACT["tIn" + i] = () => { S.trans[0] = i; setTimeout(() => demoTransition(i), 0); };
+  ACT["tOut" + i] = () => { S.trans[1] = i; setTimeout(() => demoTransition(i), 0); };
+}
+
+function panelChanged(id) { renderPanel(); applyCfg(); userDid(id); }
+function onPanelClick(e) {
+  const sp = e.target.closest(".spin b");
+  if (sp) {
+    const it = ITEM[sp.dataset.n];
+    if (isDis(it)) return;
+    C[it.v] = Math.max(it.min, Math.min(it.max, +(C[it.v] + it.st * +sp.dataset.d).toFixed(4)));
+    panelChanged(it.id);
+    return;
+  }
+  const el = e.target.closest("[id]");
+  if (!el || el.id === "panel") return;
+  const id = el.id, it = ITEM[id];
+  if (it && (it.k === "chk" || it.k === "combo")) {
+    if (isDis(it)) return;
+    if (it.k === "chk") C[it.v] = !C[it.v]; else C[it.v] = (C[it.v] + 1) % it.o.length;
+    panelChanged(id);
+  } else if (RADIO[id]) {
+    const r = RADIO[id];
+    if (isDis(r.it)) return;
+    C[r.it.v] = r.i;
+    panelChanged(r.it.id);
+  } else if (ACT[id]) {
+    if (it && isDis(it)) return;
+    ACT[id]();
+    panelChanged(id);
   }
 }
+function onPanelInput(e) {
+  const it = ITEM[e.target.id];
+  if (!it || it.k !== "edit") return;
+  C[it.v] = e.target.textContent.trim();
+  applyCfg();
+}
+function onSliderDown(e) {
+  const sl = e.target.closest(".slider");
+  if (!sl) return;
+  const it = ITEM[sl.id];
+  sl.setPointerCapture(e.pointerId);
+  const set = (x) => {
+    const r = sl.getBoundingClientRect();
+    const k = Math.max(0, Math.min(1, (x - r.left) / r.width));
+    C[it.v] = Math.round(it.min + k * (it.max - it.min));
+    const p = (C[it.v] - it.min) / (it.max - it.min) * 100;
+    sl.querySelector(".fi").style.width = p + "%";
+    sl.querySelector(".kn").style.left = p + "%";
+    sl.nextElementSibling.textContent = C[it.v] + it.u;
+    applyCfg();
+  };
+  set(e.clientX);
+  sl.onpointermove = (m) => set(m.clientX);
+  sl.onpointerup = () => { sl.onpointermove = null; userDid(it.id); };
+}
+
+/* налаштування → перегляд */
+function renderSrt() {
+  const s = $("srt");
+  s.style.display = C.srtOn ? "" : "none";
+  s.textContent = SRTF.filter((f, i) => C.srtF[i]).map((f) => f()).join("  ");
+  s.style.left = C.srtX + "%";
+  s.style.top = C.srtY + "%";
+  s.style.fontSize = (13 * C.srtScale / 0.6) + "px";
+  s.style.transform = "translate(" + [0, -50, -100][C.srtAlign] + "%, -100%)";
+}
+function applyCfg() {
+  const o = $("osd");
+  o.style.display = C.osdOn ? "" : "none";
+  o.style.transform = "translate(" + C.offX / 4 + "px," + C.offY / 4 + "px) scale(" + C.scale + ")";
+  o.style.fontFamily = ["", "Consolas, monospace", "'Courier New', monospace", "'Lucida Console', monospace"][C.font];
+  o.style.fontWeight = C.font === 2 ? "700" : "";
+  renderSrt();
+  const lg = $("logo"), m = C.logoMargin + "%";
+  lg.style.display = C.logoOn ? "" : "none";
+  lg.style.opacity = C.logoOp / 100;
+  lg.style.height = C.logoSize + "%";
+  lg.style.mixBlendMode = BLEND[C.logoBlend];
+  lg.style.filter = C.logoBlend === 5 ? "invert(1)" : "";
+  lg.style.left = lg.style.right = lg.style.top = lg.style.bottom = "auto";
+  lg.style.transform = "";
+  const pos = C.logoPos;
+  if (pos === 4) { lg.style.left = "50%"; lg.style.top = "50%"; lg.style.transform = "translate(-50%,-50%)"; }
+  else { lg.style[pos % 2 ? "right" : "left"] = m; lg.style[pos < 2 ? "top" : "bottom"] = m; }
+  const th = ["", "light", "dark"][C.theme];
+  if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+  ["eInfo", "uEx", "pUpdSt"].forEach((id) => { const el = $(id); if (el && ITEM[id]) el.textContent = ITEM[id].f(); });
+  $("sizeFps").textContent = OPT.fps[C.fps];
+}
+function previewBg() {
+  if (C.mode === 1) return "repeating-conic-gradient(#9a9a9a 0 25%, #6a6a6a 0 50%) 0 0 / 22px 22px";
+  if (C.mode === 2) return CHROMA[C.chroma];
+  return S.fast ? "#777" : "#000";
+}
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("on");
+  clearTimeout(toast.tm);
+  toast.tm = setTimeout(() => t.classList.remove("on"), 2200);
+}
+
+/* контекстне меню рядка черги */
+const CTXACT = {
+  mOpen: () => "Відео відкрито в програвачі Windows",
+  mShow: () => "Провідник: папку з файлом відкрито, файл виділено",
+  mRe: () => { const f = S.files[S.sel]; if (f) { f.state = ""; f.checked = true; renderRows(); } return "Файл знову в черзі — «Старт» перерендерить його з поточними налаштуваннями"; },
+  mWa: () => "Файл скопійовано — виберіть чат у WhatsApp і натисніть Ctrl+V",
+  mSig: () => "Файл скопійовано — виберіть чат у Signal і натисніть Ctrl+V",
+  mCopy: () => "Файл скопійовано в буфер обміну (Ctrl+C)",
+  mRen: () => "Перейменування: введіть нове ім'я просто в рядку (F2) — .osd і .srt перейменуються разом",
+  mMeta: () => "Метадані: відео (кодек, роздільність, к/с, тривалість), OSD (контролер, кадрів), SRT (записів)",
+  mProps: () => "Відкрито вікно «Властивості» Windows",
+  mDel: () => "Відео, .osd і .srt переміщено в Кошик (після підтвердження)",
+  mRem: () => { S.files.splice(S.sel, 1); S.sel = 0; renderRows(); return "Файл прибрано з черги, на диску він лишився"; },
+  mAll: () => { S.files.forEach((f) => (f.checked = true)); renderRows(); return "Усі файли позначено"; },
+  mNone: () => { S.files.forEach((f) => (f.checked = false)); renderRows(); return "Позначки знято"; },
+};
 
 let demoTimer = 0;
 function demoTransition(kind) {   /* жива демонстрація переходу заставки */
@@ -529,8 +869,9 @@ function tick(now) {
   /* «політ»: горизонт хитається, цифри змінюються */
   const roll = Math.sin(S.t * 0.9) * 9, pitch = Math.sin(S.t * 0.5) * 6;
   $("sky").style.transform = "rotate(" + roll + "deg) translateY(" + pitch + "%)";
-  $("sky").style.opacity = S.fast ? 0 : 1;
-  $("preview").style.background = S.fast ? "#777" : "#000";
+  $("sky").style.opacity = S.fast || C.mode ? 0 : 1;
+  $("preview").style.background = previewBg();
+  if (C.srtF[0] && C.srtOn) renderSrt();
   const spans = $("osd").children;
   if (spans.length) {
     spans[2].textContent = fmt(S.t).padStart(5, "0");
@@ -560,10 +901,7 @@ function dragHandle(el, which) {
   };
 }
 
-function shot() {
-  $("toast").classList.add("on");
-  setTimeout(() => $("toast").classList.remove("on"), 1800);
-}
+function shot() { toast("Скріншот збережено й скопійовано в буфер обміну — AvatarG0001_01m12.4s.png"); }
 
 function startRender() {
   const i = S.files.findIndex((f) => f.checked);
@@ -590,44 +928,76 @@ function startRender() {
 }
 
 /* ---------------- кроки інструкції ---------------- */
+const TRY = { chk: "Клацніть прапорець.", combo: "Клацніть поле — варіанти перемикаються по колу.", num: "Клацайте ▲ / ▼.",
+              slider: "Потягніть повзунок.", radio: "Виберіть варіант.", fonts: "Клацніть шрифт.", fields: "Увімкніть чи вимкніть поля.",
+              trans: "Клацніть значок — під панеллю побачите перехід.", edit: "Клацніть поле й допишіть щось.", file: "Клацніть кнопку поруч із полем.",
+              color: "Клацніть «Вибрати…» — колір зміниться." };
+function tabChapter(ti, sub, intro) {
+  const steps = [{ t: "Вкладка «" + TABNAMES[ti] + "»", x: intro, sel: "#tab" + (ti + 1), act: () => showTab(ti) }];
+  PANELS[ti].forEach((it) => {
+    if (!it.d) return;
+    steps.push({ t: it.t || it.l, x: it.d, sel: it.sel || "#" + it.id + "_r", key: it.key, wait: it.wait,
+                 tryIt: TRY[it.k], act: () => { if (S.tab !== ti) showTab(ti); } });
+  });
+  return { name: TABNAMES[ti], sub, group: "Налаштування", steps };
+}
+const ctxStep = (t, x, ids) => ({ t, x, sel: ids.map((i) => "#" + i).join(","), act: () => { if (!S.files.length) addFiles(); setTimeout(() => showCtx($("row0") || $("rows")), 20); } });
+
 const CH = [
-  { name: "Швидкий старт", sub: "від відео до готового файлу", steps: [
-    { t: "Додайте відео", x: "Перетягніть у вікно записи DVR з окулярів або натисніть «Додати файли». Файли .osd і .srt з тим самим ім'ям програма знайде сама.", sel: "#bAdd", act: addFiles, wait: "bAdd" },
+  { name: "Швидкий старт", sub: "від відео до готового файлу", home: true, steps: [
+    { t: "Додайте відео", x: "Перетягніть у вікно записи DVR з окулярів або натисніть «Додати файли» (Ctrl+O). Файли .osd і .srt з тим самим ім'ям програма знайде сама.", sel: "#bAdd", act: addFiles, wait: "bAdd", key: "Ctrl+O" },
     { t: "Черга файлів", x: "Кожне відео — рядок черги. У колонці «Політ» дата, тривалість і найбільша відстань. Позначені файли (блідо-жовті) підуть у рендер.", sel: "#queue" },
     { t: "Перегляд з OSD", x: "Виберіть файл — ліворуч з'явиться кадр з OSD і телеметрією SRT так, як він буде в готовому відео.", sel: "#preview", act: () => { S.sel = 0; renderRows(); } },
-    { t: "Розмір файлу", x: "Full — повний розмір на відеокарті. 10 / 25 / 50 / 100 МБ — програма сама вмістить відео в ліміт, щоб надіслати в месенджер.", sel: "#sizes", tryIt: "Клацніть будь-який розмір.", wait: "size" },
-    { t: "Старт", x: "Зелена кнопка запускає рендер. Рядок стає смугою прогресу, а внизу видно, яким кодером і на чому кодується відео.", sel: "#bGo", act: startRender, key: "F5" },
+    { t: "Розмір файлу", x: "Full — повний розмір, без стиснення. 10 / 25 / 50 / 100 МБ — програма сама добере роздільність і бітрейт, щоб відео вмістилося в ліміт месенджера. Вибирається один розмір.", sel: "#sizeBtns", tryIt: "Клацніть будь-який розмір.", wait: "size" },
+    { t: "Старт", x: "Зелена кнопка запускає рендер усіх позначених файлів (або вибраного, якщо нічого не позначено). Рядок стає смугою прогресу, а внизу видно, яким кодером і на чому кодується відео. Під час рендеру кнопка зупиняє його.", sel: "#bGo", act: startRender, key: "F5" },
     { t: "Готово", x: "Готовий файл підсвічується жовтим, позначка знімається сама. «Показати в папці» відкриє результат у Провіднику.", sel: "#bShow" },
   ]},
-  { name: "Черга", sub: "позначки, око, меню", steps: [
+  { name: "Головне вікно", sub: "усі кнопки праворуч і внизу", home: true, steps: [
+    { t: "Головна", x: "Будиночок — головний екран: перегляд і черга. Повторний клік на відкриту вкладку налаштувань теж повертає сюди.", sel: "#tab0", act: () => showTab(-1) },
+    { t: "Додати файли", x: "Відео .mp4 / .mkv / .mov; .osd і .srt з тим самим ім'ям підхоплюються самі. Можна й просто перетягнути файли у вікно.", sel: "#bAdd", act: addFiles, key: "Ctrl+O" },
+    { t: "Додати папку", x: "Додає всі відео з папки разом із підпапками.", sel: "#bFolder", key: "Ctrl+Shift+O" },
+    { t: "Прибрати файли", x: "Прибирає з черги вибраний файл або всі позначені (програма спитає). Самі файли на диску лишаються. У Кошик — через меню правої кнопки.", sel: "#bRemove", key: "Delete" },
+    { t: "Заголовок черги", x: "Прапорець — позначити всі або зняти всі позначки (Ctrl+A). Око — увімкнути чи вимкнути сховані комірки одразу для всіх файлів. Колонки: файл, політ (дата · тривалість · відстань), результат (розмір готового файлу або помилка).", sel: "#qhead", key: "Ctrl+A" },
+    { t: "Свій розмір", x: "«Свій, МБ» — власний ліміт розміру замість кнопок 10–100 МБ, наприклад 8. Якщо поле стерти — знову Full.", sel: "#sizeCustomW", tryIt: "Клацніть поле й введіть число." },
+    { t: "Макс. к/с", x: "Найбільша частота кадрів стиснутого файлу. Як у джерела — найплавніше, але на кадр менше даних. 30 к/с — рекомендовано: картинка чіткіша за того ж розміру. 25 к/с — найменший файл і найшвидше кодування. Для Full не діє.", sel: "#sizeFpsW", tryIt: "Клацніть поле — варіанти перемикаються." },
+    { t: "Показати в папці", x: "Відкриває Провідник з готовим файлом вибраного відео.", sel: "#bShow" },
+    { t: "Рядок стану", x: "Унизу — що відбувається: скільки файлів додано, хід рендеру, кодер і пристрій, підказки (наприклад, що шрифт не відповідає .osd).", sel: "#status" },
+  ]},
+  { name: "Черга", sub: "позначки, кольори, око", home: true, steps: [
     { t: "Позначки", x: "Прапорець або подвійний клік — вибрати файл для рендеру. Якщо нічого не позначено, «Старт» рендерить вибраний файл.", sel: "#row1", act: () => { if (!S.files.length) addFiles(); }, tryIt: "Клацніть прапорець у рядку.", wait: "check" },
     { t: "Усі одразу", x: "Прапорець у заголовку «Файл» позначає всі файли або знімає всі позначки. Те саме — Ctrl+A.", sel: "#hBox", act: () => { S.files.forEach((f) => (f.checked = true)); renderRows(); }, key: "Ctrl+A" },
-    { t: "Кольори прапора", x: "Блідо-жовтий — позначено, жовтий — готово. Якщо файл підрізали, рядок — шкала часу: жовте оброблено, блакитне відрізано. Червоний — помилка.", sel: "#rows", act: () => { const f = S.files[2]; if (f) { f.state = "done"; f.cut = true; f.checked = false; f.res = "24.6 МБ"; } const g = S.files[3]; if (g) { g.state = "err"; g.res = "помилка"; } renderRows(); } },
-    { t: "Меню файлу", x: "Правий клік: відкрити, показати в папці, перерендерити, надіслати в WhatsApp або Signal, перейменувати (F2), «Метадані…», у Кошик.", sel: "#row0", act: () => showCtx($("row0") || $("rows")), tryIt: "Клацніть правою кнопкою по рядку.", wait: "ctx" },
-    { t: "Прибрати файли", x: "Delete або «Прибрати файли» прибирає вибраний файл, а якщо позначено кілька — усі позначені (програма спитає). Самі файли на диску лишаються.", sel: "#bRemove", act: hideCtx, key: "Delete" },
+    { t: "Кольори рядка", x: "Блідо-жовтий — позначено, жовтий — готово. Якщо файл підрізали, рядок — шкала часу: жовте оброблено, блакитне відрізано. Червоний — помилка.", sel: "#rows", act: () => { const f = S.files[2]; if (f) { f.state = "done"; f.cut = true; f.checked = false; f.res = "24.6 МБ"; } const g = S.files[3]; if (g) { g.state = "err"; g.res = "помилка"; } renderRows(); } },
+    { t: "Клавіші в списку", x: "Enter — відкрити відео, F2 — перейменувати, Ctrl+C — скопіювати файл (щоб вставити в месенджер), Delete — прибрати з черги.", sel: "#rows", key: "F2" },
   ]},
-  { name: "Перегляд і підрізка", sub: "грати, відрізок, скріншот", steps: [
-    { t: "Грати / пауза", x: "▶ відтворює перегляд з OSD ще до рендеру, ❚❚ — пауза. Після запуску програми перегляд на паузі.", sel: "#play", act: () => { if (!S.playing) togglePlay(); }, key: "Пробіл", tryIt: "Натисніть ▶ / ❚❚ або пробіл." },
-    { t: "Стрічка підрізки", x: "Тягніть жовті ручки, щоб лишити лише потрібний шматок польоту. Затемнене не потрапить у результат.", sel: "#trim", act: () => { S.playing = false; S.a = 66; S.b = 150; S.t = 66; renderTrim(); }, tryIt: "Потягніть жовту ручку.", wait: "trim" },
-    { t: "Початок і кінець", x: "I — початок відрізка на поточному кадрі, O — кінець, X або «Усе відео» — скасувати. Стрілки ← → крокують на 2 с, Shift — 10 с, Ctrl — 0,1 с.", sel: "#bStart", key: "I / O" },
-    { t: "Скріншот", x: "F12 або «Скріншот» зберігає кадр з OSD у PNG у повній роздільності (туди ж, куди й рендер) і копіює в буфер обміну.", sel: "#bShot", act: shot, key: "F12" },
+  { name: "Меню файлу", sub: "правий клік по рядку", home: true, steps: [
+    ctxStep("Відкрити, показати, перерендерити", "«Відкрити відео» (Enter) — у програвачі Windows. «Показати в папці» — Провідник з виділеним файлом. «Перерендерити» — лише для готових: знову поставити в чергу з поточними налаштуваннями.", ["mOpen", "mShow", "mRe"]),
+    ctxStep("Надіслати", "«Надіслати в WhatsApp / Signal» копіює готовий файл і відкриває месенджер — виберіть чат і натисніть Ctrl+V. Якщо файл завеликий, програма порадить «Стиснення» (наприклад, 25 МБ). «Копіювати файл» (Ctrl+C) — у буфер обміну.", ["mWa", "mSig", "mCopy"]),
+    ctxStep("Файл на диску", "«Перейменувати» (F2) — разом з .osd і .srt. «Метадані…» — відео (кодек, роздільність, к/с, тривалість), OSD (контролер, кількість кадрів), SRT. «Властивості» — вікно Windows. «Перемістити в Кошик» — відео з .osd і .srt, після підтвердження.", ["mRen", "mMeta", "mProps", "mDel"]),
+    ctxStep("Черга", "«Прибрати з черги» (Del) — файл лишається на диску. «Позначити всі» і «Зняти всі позначки» — для всієї черги.", ["mRem", "mAll", "mNone"]),
   ]},
-  { name: "Сховані комірки", sub: "зайве з OSD, вшитий OSD", steps: [
-    { t: "Сховати комірки", x: "Увімкніть «Сховати комірки» — над кадром з'явиться сітка. Клацніть або проведіть мишею по комірках, щоб сховати непотрібні написи OSD і SRT.", sel: "#cMask", act: () => { S.mask = true; S.hidden = new Set([31, 32, 33, 61, 62, 63]); applyMask(); }, key: "M", tryIt: "Клацніть кілька комірок сітки.", wait: "grid" },
-    { t: "Вшитий OSD", x: "Якщо OSD уже в самій картинці (аналогове відео через SDR/DVR), увімкніть «Розмити вшитий OSD» — сховані комірки розмиються на відео.", sel: "#cBlur", act: () => { S.blur = true; applyMask(); }, key: "B" },
+  { name: "Перегляд і підрізка", sub: "грати, відрізок, скріншот", home: true, steps: [
+    { t: "Грати / пауза", x: "▶ відтворює перегляд з OSD ще до рендеру (у межах вибраного відрізка), ❚❚ — пауза. Після запуску програми перегляд на паузі.", sel: "#play", act: () => { if (!S.playing) togglePlay(); }, key: "Пробіл", tryIt: "Натисніть ▶ / ❚❚ або пробіл." },
+    { t: "Стрічка підрізки", x: "Тягніть жовті ручки, щоб лишити лише потрібний шматок польоту. Затемнене не потрапить у результат. Клік по стрічці — перейти до моменту.", sel: "#trim", act: () => { S.playing = false; S.a = 66; S.b = 150; S.t = 66; renderTrim(); }, tryIt: "Потягніть жовту ручку.", wait: "trim" },
+    { t: "Початок і кінець", x: "«Початок (I)» і «Кінець (O)» ставлять межу відрізка на поточному кадрі. «Усе відео» (X) скасовує підрізку. Праворуч — вибраний відрізок.", sel: "#bStart,#bEnd,#bAll,#rangeLbl", key: "I / O" },
+    { t: "Перемотування", x: "Стрілки ← → — на 2 с, із Shift — на 10 с, із Ctrl — на 0,1 с. Home / End — на початок / кінець. Колесо миші над кадром робить те саме.", sel: "#preview", key: "← →" },
+    { t: "Скріншот", x: "F12 або «Скріншот» зберігає кадр з OSD і SRT у PNG у повній роздільності (у папку результатів) і копіює в буфер обміну.", sel: "#bShot", act: shot, key: "F12" },
+  ]},
+  { name: "Сховані комірки", sub: "зайве з OSD, вшитий OSD", home: true, steps: [
+    { t: "Сховати комірки", x: "Увімкніть «Сховати комірки» — над кадром з'явиться сітка. Клацніть або проведіть мишею по комірках, щоб сховати непотрібні написи OSD і SRT. Почати з прихованої — повернути.", sel: "#cMask", act: () => { S.mask = true; S.hidden = new Set([31, 32, 33, 61, 62, 63]); applyMask(); }, key: "M", tryIt: "Клацніть кілька комірок сітки.", wait: "grid" },
+    { t: "Показати всі", x: "Знову показує всі комірки.", sel: "#bShowAll" },
+    { t: "Розмити вшитий OSD", x: "Якщо OSD уже в самій картинці (аналогове відео через SDR / DVR або вже відрендерений файл), увімкніть «Розмити вшитий OSD» — сховані комірки розмиються на відео.", sel: "#cBlur", act: () => { S.blur = true; applyMask(); }, key: "B" },
     { t: "Око в черзі", x: "Комірки налаштовуються раз і діють для всіх файлів. Око біля файлу вмикає їх (розплющене) або вимикає (перекреслене) для конкретного відео.", sel: "#rows", act: () => { if (S.files[1]) S.files[1].eyeOff = true; applyMask(); }, tryIt: "Клацніть око в будь-якому рядку.", wait: "eye" },
-    { t: "Лише OSD", x: "«Лише OSD (швидко)» показує OSD на сірому тлі без декодування відео — зручно на слабких ПК. На рендер не впливає.", sel: "#cFast", act: () => { S.fast = true; applyMask(); setTimeout(() => { S.fast = false; applyMask(); }, 2200); }, key: "F" },
+    { t: "Лише OSD (швидко)", x: "Показує OSD на сірому тлі без декодування відео — зручно на слабких ПК. На рендер не впливає.", sel: "#cFast", act: () => { S.blur = false; S.fast = true; applyMask(); setTimeout(() => { S.fast = false; applyMask(); }, 2200); }, key: "F" },
   ]},
-  { name: "Налаштування", sub: "вкладки угорі", steps: [
-    { t: "Вкладки", x: "Налаштування — смугою вкладок угорі. Вкладка відкриває панель ліворуч, а черга ховається, щоб перегляд лишився великим. «Головна» повертає все назад.", sel: "#tabs", act: () => { S.mask = false; S.blur = false; applyMask(); showTab(-1); } },
-    { t: "OSD", x: "Шрифт: «Авто» визначає контролер за файлом .osd; Betaflight, INAV, ArduPilot; «Інша прошивка» — KISS / FETtec, PX4, EmuFlight, Quicksilver, Rotorflight, dRehmFlight, LibrePilot / Tau Labs. Тут же зсув, масштаб і затримка.", sel: "#panel", act: () => showTab(0), tryIt: "Перемикайте вкладки вгорі." },
-    { t: "Заставки й переходи", x: "Відео на початку й у кінці склеюються з польотом в один файл. Значки в рядках — перехід: без переходу, наплив, через чорний, через білий.", sel: "#tIn", act: () => showTab(3), tryIt: "Клацніть значок — внизу панелі побачите перехід.", wait: "tIn" },
-    { t: "Кодування й вихід", x: "«Кодування» — відеокарта чи процесор, кодек, якість. «Вихід» — суфікс імені, папка результатів і розкладання по папках за датою.", sel: "#panel", act: () => showTab(4) },
-    { t: "Програма", x: "Мова, тема, гарячі клавіші, перевірка оновлень і ця інструкція (F1).", sel: "#bGuide", act: () => showTab(6), key: "F1" },
-  ]},
-  { name: "Гарячі клавіші", sub: "натисніть будь-яку", steps: [
-    { t: "Спробуйте клавіші", x: "Натисніть на клавіатурі <kbd>Пробіл</kbd>, <kbd>I</kbd>, <kbd>O</kbd>, <kbd>F12</kbd>, <kbd>M</kbd> — макет відреагує так само, як програма.", sel: "#hkTable", act: () => showTab(6) },
-    { t: "Оновлення", x: "«Перевірити оновлення» бере нові версії з GitHub. Програма завантажить архів, а запускач UA_OSD.exe замінить папку app під час наступного запуску. Налаштування зберігаються.", sel: "#bUpd", act: () => showTab(6) },
+  tabChapter(0, "шрифт, зсув, затримка", "Налаштування — смугою вкладок угорі (Ctrl+, відкриває першу). Вкладка відкриває панель ліворуч від перегляду, а черга ховається, щоб кадр лишився великим. На «OSD» — шрифт і положення OSD."),
+  tabChapter(1, "поля, положення", "Рядок телеметрії з файлу .srt: які поля, де й якого розміру."),
+  tabChapter(2, "своє лого на відео", "Ваше лого поверх відео: файл, прозорість, розмір, кут, режим накладання. Увімкніть — лого з'явиться на перегляді."),
+  tabChapter(3, "відео на початку й у кінці", "Заставки на початку й у кінці кожного польоту і переходи між ними."),
+  tabChapter(4, "кодек, якість, режим", "Чим і як кодувати відео. Більшість може лишити все «Авто»."),
+  tabChapter(5, "куди й як зберігати", "Куди, у якому форматі й під яким ім'ям зберігати результат."),
+  tabChapter(6, "мова, тема, оновлення", "Мова, тема, ця інструкція, гарячі клавіші й оновлення."),
+  { name: "Гарячі клавіші", sub: "натисніть будь-яку", group: "Довідка", steps: [
+    { t: "Спробуйте клавіші", x: "Натисніть на клавіатурі <kbd>Пробіл</kbd>, <kbd>I</kbd>, <kbd>O</kbd>, <kbd>X</kbd>, <kbd>Home</kbd>, <kbd>F12</kbd>, <kbd>M</kbd>, <kbd>B</kbd>, <kbd>F</kbd> — макет відреагує так само, як програма, а рядок у таблиці підсвітиться.", sel: "#hkTable_r", act: () => showTab(6) },
     { t: "Усе!", x: "Повернутися до роботи — вкладка «Головна» (будиночок). Інструкцію завжди можна відкрити знову з вкладки «Програма» або клавішею F1.", sel: "#tab0", act: () => showTab(-1) },
   ]},
 ];
@@ -642,11 +1012,22 @@ function stageScale() {
   $("wrap").style.height = (H * k) + "px";
   return k;
 }
-function rectOf(sel) {
-  const el = document.querySelector(sel);
-  if (!el) return null;
-  const k = stageScale(), sr = $("stage").getBoundingClientRect(), r = el.getBoundingClientRect();
-  return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+function rectOf(sel) {   /* кілька селекторів через кому — спільна рамка */
+  const els = [...document.querySelectorAll(sel)].filter((e) => e.offsetParent);
+  if (!els.length) return null;
+  const k = stageScale(), sr = $("stage").getBoundingClientRect();
+  let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+  els.forEach((e) => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+  const p = $("panel").getBoundingClientRect();
+  if (els[0].closest("#panel")) { t = Math.max(t, p.top); b = Math.min(b, p.bottom); }
+  return { x: (l - sr.left) / k, y: (t - sr.top) / k, w: (r - l) / k, h: (b - t) / k };
+}
+function scrollPanelTo(sel) {   /* панель налаштувань прокручується до потрібного рядка */
+  const el = document.querySelector(sel.split(",")[0]);
+  const p = $("panel");
+  if (!el || !el.closest("#panel")) return;
+  const k = stageScale(), pr = p.getBoundingClientRect(), er = el.getBoundingClientRect();
+  if (er.top < pr.top + 6 || er.bottom > pr.bottom - 6) p.scrollTop += (er.top - pr.top) / k - 60;
 }
 function moveCursor(r, click) {
   const cx = r.x + Math.min(r.w * 0.5, r.w - 8), cy = r.y + Math.min(r.h * 0.55, r.h - 6);
@@ -667,11 +1048,13 @@ function showKey(k) {
 function go(n) {
   cur = Math.max(0, Math.min(FLAT.length - 1, n));
   const { ci, si, s } = FLAT[cur];
-  if (ci < 4 && S.tab >= 0) showTab(-1);   /* розділи про головне вікно — без панелі налаштувань */
+  if (CH[ci].home && S.tab >= 0) showTab(-1);   /* розділи про головне вікно — без панелі налаштувань */
   hideCtx();
+  if (CH[ci].name !== "Сховані комірки" && (S.mask || S.blur)) { S.mask = false; S.blur = false; applyMask(); }
   if (s.act) s.act();
   renderTrim();
   setTimeout(() => {   /* після змін макета — підсвітити ціль */
+    scrollPanelTo(s.sel);
     const r = rectOf(s.sel);
     const hl = $("hl");
     if (r) {
@@ -688,7 +1071,7 @@ function go(n) {
   $("stText").innerHTML = s.x;
   $("stTry").textContent = s.tryIt ? "Спробуйте: " + s.tryIt : "";
   $("barFill").style.width = ((cur + 1) / FLAT.length * 100) + "%";
-  document.querySelectorAll(".chap").forEach((b, i) => b.classList.toggle("on", i === ci));
+  document.querySelectorAll(".chap:not(.grp)").forEach((b, i) => b.classList.toggle("on", i === ci));
   renderDots();
   schedule();
 }
@@ -721,7 +1104,15 @@ function userDid(what) {
 }
 
 function buildChapters() {
+  let grp = "";
   CH.forEach((c, i) => {
+    if ((c.group || "") !== grp) {
+      grp = c.group || "";
+      const g = document.createElement("div");
+      g.className = "chap grp";
+      g.textContent = grp;
+      $("chapters").appendChild(g);
+    }
     const b = document.createElement("button");
     b.className = "chap";
     b.innerHTML = c.name + "<small>" + c.sub + "</small>";
@@ -739,6 +1130,7 @@ function flashKey(k) {
 }
 
 document.addEventListener("keydown", (e) => {
+  if (e.target.isContentEditable) { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } return; }
   if (e.key === "ArrowRight") { go(cur + 1); e.preventDefault(); }
   else if (e.key === "ArrowLeft") { go(cur - 1); e.preventDefault(); }
   else if (e.key === " ") { togglePlay(); flashKey("Пробіл"); e.preventDefault(); }
@@ -748,8 +1140,20 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "F5") { startRender(); flashKey("F5"); e.preventDefault(); }
   else if (e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь") { S.mask = !S.mask; applyMask(); flashKey("M"); }
   else if (e.key === "Delete") { flashKey("Delete"); }
+  else if (e.key === "x" || e.key === "X" || e.key === "ч" || e.key === "Ч") { S.a = 0; S.b = S.dur; renderTrim(); flashKey("X"); }
+  else if (e.key === "b" || e.key === "B" || e.key === "и" || e.key === "И") { S.blur = !S.blur; applyMask(); flashKey("B"); }
+  else if (e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А") { S.fast = !S.fast; applyMask(); flashKey("F"); }
+  else if (e.key === "Home" || e.key === "End") { S.t = e.key === "Home" ? S.a : S.b; renderTrim(); flashKey("Home / End"); e.preventDefault(); }
+  else if (e.key === "F1") { flashKey("F1"); e.preventDefault(); }
 });
 
+$("panel").addEventListener("click", onPanelClick);
+$("panel").addEventListener("input", onPanelInput);
+$("panel").addEventListener("pointerdown", onSliderDown);
+document.querySelectorAll("#ctx [id]").forEach((d) => (d.onclick = (e) => { e.stopPropagation(); const m = CTXACT[d.id](); hideCtx(); $("status").textContent = m; toast(m); }));
+$("sizeFps").onclick = () => { C.fps = (C.fps + 1) % OPT.fps.length; applyCfg(); };
+$("sizeCustom").oninput = () => { S.size = $("sizeCustom").textContent.trim() ? -1 : 4; renderSizes(); };
+$("sizeBtns").addEventListener("click", () => { $("sizeCustom").textContent = ""; });
 $("prev").onclick = () => go(cur - 1);
 $("next").onclick = () => go(cur + 1);
 $("auto").onclick = () => setAuto(!auto);
@@ -779,6 +1183,7 @@ dragHandle($("hR"), "b");
 buildGrid();
 renderTabs();
 renderOSD();
+applyCfg();
 renderSizes();
 renderRows();
 buildChapters();

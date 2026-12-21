@@ -1,4 +1,4 @@
-﻿UA_OSD 0.4.19 (раніше Walksnail OSD) — накладання OSD і телеметрії на відео Walksnail Avatar HD
+﻿UA_OSD 0.4.20 (раніше Walksnail OSD) — накладання OSD і телеметрії на відео Walksnail Avatar HD
 Автор: NFKIYVHX
 Windows 10/11 x64
 

@@ -278,11 +278,11 @@ static const char *k_str[S_COUNT][LANG_COUNT] = {
                         "30 к/с — рекомендовано: удвічі менше кадрів, тож картинка чіткіша за того ж розміру.\n"
                         "25 к/с — найменший файл і найшвидше кодування, трохи менш плавно.\n"
                         "Діє лише на стиснуті файли; Full зберігає частоту джерела."},
-    [S_TIP_SIZES]    = {"You can pick several sizes — a separate file is made for each.\nFull — full size without compression.",
-                        "Можна вибрати кілька розмірів — для кожного буде окремий файл.\nFull — повний розмір без стиснення."},
+    [S_TIP_SIZES]    = {"File size: 10–100 MB — compress to fit for sending, Full — full size without compression.\nOne size at a time.",
+                        "Розмір файлу: 10–100 МБ — стиснути, щоб вмістилося для надсилання, Full — повний розмір без стиснення.\nВибирається один розмір."},
     [S_TIP_GEAR]     = {"Settings (Ctrl+,)", "Налаштування (Ctrl+,)"},
-    [S_TIP_CUSTOM]   = {"Your own size in MB, added to the selected ones (empty — none)",
-                        "Свій розмір у МБ — додається до вибраних (порожньо — немає)"},
+    [S_TIP_CUSTOM]   = {"Your own size limit in MB — instead of the buttons (cleared — Full)",
+                        "Свій ліміт розміру в МБ — замість кнопок (якщо стерти — Full)"},
     [S_FONT_MISMATCH]= {"The font does not match the .osd: it was recorded for %s. Choose «Auto» or %s",
                         "Шрифт не відповідає .osd: його записано для %s. Виберіть «Авто» або %s"},
     [S_SYMBOLS]      = {"symbols", "символи"},

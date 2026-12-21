@@ -12,8 +12,8 @@
 extern "C" {
 #endif
 
-#define WSOSD_VERSION_STRING "0.4.19"
-#define WSOSD_VERSION_STRING_W L"0.4.19"
+#define WSOSD_VERSION_STRING "0.4.20"
+#define WSOSD_VERSION_STRING_W L"0.4.20"
 #define WSOSD_APP_NAME "UA_OSD"
 #define WSOSD_AUTHOR "NFKIYVHX"
 
