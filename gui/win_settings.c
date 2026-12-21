@@ -33,7 +33,7 @@ static int panel_of(int id)
     if (id == ID_FONT_OTHER) return TAB_OSD;
     if ((id >= ID_INTRO && id <= ID_OUTRO_CLEAR) || id == ID_TRANS || id == ID_TRANS_S || id == ID_TRANS_OUT ||
         (id >= ID_TRANS_IN0 && id < ID_TRANS_OUT0 + 4)) return TAB_INTRO;
-    if ((id >= ID_UPD_CHECK && id <= ID_HK_DESC) || id == ID_SET_LANG || id == ID_SET_THEME) return TAB_HELP;
+    if ((id >= ID_UPD_CHECK && id <= ID_GUIDE) || id == ID_SET_LANG || id == ID_SET_THEME) return TAB_HELP;
     return TAB_OUTPUT;
 }
 
@@ -454,13 +454,16 @@ void settings_create(void)
     y += 32;
     LABEL(TAB_HELP, S_THEME, LX, y, 140);
     COMBO(TAB_HELP, ID_SET_THEME, 150, y, 220);
-    y += 40;
+    y += 38;
+    /* інтерактивна інструкція — відкривається в браузері */
+    set_kind(BUTTON(TAB_HELP, S_GUIDE, ID_GUIDE, LX, y, 490, RH + 10), CTRL_PRIMARY);
+    y += 46;
     LABEL(TAB_HELP, S_HK_TITLE, LX, y, 320);
     y += 26;
     /* дві багаторядкові колонки з однаковою кількістю рядків — клавіша | дія */
-    add_ctrl(TAB_HELP, WC_STATICW, S_HK_KEYS, SS_LEFT, ID_HK_KEYS, LX, y, 130, 20 * 15);
-    add_ctrl(TAB_HELP, WC_STATICW, S_HK_DESC, SS_LEFT, ID_HK_DESC, LX + 136, y, 360, 20 * 15);
-    y += 20 * 15 + 14;
+    add_ctrl(TAB_HELP, WC_STATICW, S_HK_KEYS, SS_LEFT, ID_HK_KEYS, LX, y, 130, 21 * 15);
+    add_ctrl(TAB_HELP, WC_STATICW, S_HK_DESC, SS_LEFT, ID_HK_DESC, LX + 136, y, 360, 21 * 15);
+    y += 21 * 15 + 10;
     LABEL(TAB_HELP, S_UPD_HEAD, LX, y, 320);
     y += 26;
     add_ctrl(TAB_HELP, WC_STATICW, S_COUNT, SS_LEFT | SS_CENTERIMAGE, 0, LX, y, 480, RH);

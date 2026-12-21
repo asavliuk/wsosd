@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Інструкція UA_OSD</title>
+<style>
+:root {
+  --bg: #f4f4f6; --panel: #ffffff; --text: #1d1d20; --dim: #6b6b74; --border: #d4d4da;
+  --accent: #0a66c2; --accent-soft: rgba(10,102,194,.14); --green: #2ea043; --yellow: #ffd500; --pale: #fff5c8;
+  --blue: #8cc3f5; --red: #f59696; --win: #fbfbfc; --win-bar: #ececf0; --edit: #ffffff; --shadow: 0 10px 40px rgba(0,0,0,.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18181b; --panel: #222226; --text: #ececef; --dim: #9a9aa4; --border: #3a3a40;
+    --accent: #4c9bff; --accent-soft: rgba(76,155,255,.18); --yellow: #b8930a; --pale: #4a4220; --blue: #1d4f8a; --red: #8c2b2b;
+    --win: #232327; --win-bar: #2c2c31; --edit: #1b1b1e; --shadow: 0 10px 40px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18181b; --panel: #222226; --text: #ececef; --dim: #9a9aa4; --border: #3a3a40;
+  --accent: #4c9bff; --accent-soft: rgba(76,155,255,.18); --yellow: #b8930a; --pale: #4a4220; --blue: #1d4f8a; --red: #8c2b2b;
+  --win: #232327; --win-bar: #2c2c31; --edit: #1b1b1e; --shadow: 0 10px 40px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+button { font: inherit; color: inherit; }
+.app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+aside { background: var(--panel); border-right: 1px solid var(--border); padding: 20px 14px; position: sticky; top: 0; height: 100vh; overflow: auto; }
+aside h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: .2px; }
+aside .ver { color: var(--dim); font-size: 13px; margin-bottom: 18px; }
+.chap { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 2px; }
+.chap:hover { background: var(--accent-soft); }
+.chap.on { background: var(--accent); color: #fff; }
+.chap small { display: block; opacity: .7; font-size: 12px; }
+aside .hint { margin-top: 18px; font-size: 13px; color: var(--dim); }
+kbd { font: 12px/1 "Segoe UI", sans-serif; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 2px 6px; background: var(--edit); color: var(--text); }
+main { padding: 20px 24px 40px; min-width: 0; }
+.head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.head h2 { margin: 0; font-size: 24px; }
+.head .count { color: var(--dim); }
+.bar { height: 4px; background: var(--border); border-radius: 2px; margin: 12px 0 16px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+.wrap { position: relative; width: 100%; overflow: hidden; border-radius: 12px; }
+.stage { position: absolute; left: 0; top: 0; width: 1120px; height: 640px; transform-origin: 0 0; }
+.caption { margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+.caption h3 { margin: 0 0 4px; font-size: 18px; }
+.caption p { margin: 0; }
+.caption .try { margin-top: 8px; color: var(--accent); font-weight: 600; }
+.nav { display: flex; gap: 8px; }
+.nav button { border: 1px solid var(--border); background: var(--panel); border-radius: 8px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+.nav button:hover { border-color: var(--accent); }
+.nav .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dots { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--border); padding: 0; cursor: pointer; }
+.dots button.on { background: var(--accent); }
+
+/* ---------- макет вікна програми ---------- */
+.win { position: absolute; inset: 0; background: var(--win); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; font-size: 13px; }
+.titlebar { height: 30px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--border); }
+.titlebar .wb { margin-left: auto; letter-spacing: 14px; }
+.tabs { height: 42px; background: var(--win-bar); display: flex; align-items: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--border); }
+.tab { height: 34px; border-radius: 6px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 8px; color: var(--dim); cursor: pointer; position: relative; border: 0; background: none; }
+.tab svg { width: 16px; height: 16px; }
+.tab.on { color: var(--text); background: rgba(127,127,127,.16); font-weight: 600; }
+.tab.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--accent); border-radius: 2px; }
+.tab.home { width: 44px; justify-content: center; padding: 0; }
+.tab.home.on { background: var(--green); color: #fff; }
+.tab.home.on::after { display: none; }
+.body { position: absolute; top: 72px; left: 0; right: 0; bottom: 0; }
+.work { position: absolute; left: 10px; top: 10px; bottom: 10px; right: 400px; transition: right .35s; }
+.win.settings .work { right: 10px; }
+.side { position: absolute; top: 10px; right: 10px; bottom: 10px; width: 380px; transition: opacity .3s, transform .35s; }
+.win.settings .side { opacity: 0; transform: translateX(40px); pointer-events: none; }
+.panel { position: absolute; left: 0; top: 0; width: 330px; height: 382px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: none; overflow: hidden; }
+.win.settings .panel { display: block; }
+.preview { position: absolute; left: 0; top: 0; right: 0; height: 382px; border-radius: 6px; overflow: hidden; background: #000; transition: left .35s; }
+.win.settings .preview { left: 342px; }
+.frame { position: absolute; inset: 0; }
+.sky { position: absolute; inset: -40%; background: linear-gradient(#6aa7e0 0%, #a9d1f2 48%, #6b8f4e 48.3%, #4d6b38 100%); transform-origin: 50% 50%; }
+.osd { position: absolute; inset: 0; font: 600 15px/1 "Consolas", "Courier New", monospace; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.osd span { position: absolute; white-space: pre; transition: filter .3s, opacity .3s; }
+.osd span.hid { opacity: 0; }
+.osd span.blur { filter: blur(7px); opacity: .9; }
+.srtl { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 600 13px "Consolas", monospace; color: #fff; text-shadow: 0 0 3px #000; }
+.grid { position: absolute; inset: 0; display: none; grid-template-columns: repeat(30, 1fr); grid-template-rows: repeat(12, 1fr); }
+.grid.on { display: grid; }
+.grid div { border: 1px solid rgba(255,255,255,.14); cursor: pointer; }
+.grid div.h { border: 2px solid #ff3b3b; background: rgba(255,59,59,.12); }
+.grid div.h.x { background: linear-gradient(45deg, transparent 47%, #ff3b3b 47%, #ff3b3b 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, #ff3b3b 47%, #ff3b3b 53%, transparent 53%), rgba(255,59,59,.12); }
+.toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -20px); background: #202024; color: #fff; border: 2px solid #ffd500; border-radius: 10px; padding: 8px 18px; opacity: 0; transition: .3s; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.row { position: absolute; left: 0; right: 0; display: flex; gap: 6px; align-items: center; }
+.r1 { top: 392px; height: 64px; }
+.r2 { top: 466px; height: 28px; }
+.r3 { top: 502px; height: 28px; }
+.btn { height: 28px; border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.btn.prim { background: var(--accent); color: #fff; border-color: var(--accent); }
+.play { width: 44px; height: 64px; justify-content: center; padding: 0; }
+.play svg { width: 18px; height: 18px; fill: currentColor; }
+.trim { position: relative; flex: 1; height: 64px; border-radius: 6px; overflow: hidden; background: #333; }
+.thumbs { position: absolute; inset: 0; display: flex; }
+.thumbs i { flex: 1; border-right: 1px solid rgba(0,0,0,.4); background: linear-gradient(#6aa7e0 0 45%, #6b8f4e 45% 100%); }
+.thumbs i:nth-child(3n) { background: linear-gradient(#7db3e6 0 55%, #5f8446 55% 100%); }
+.thumbs i:nth-child(4n) { background: linear-gradient(#9bc6ee 0 38%, #739856 38% 100%); }
+.dimL, .dimR { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.6); }
+.dimL { left: 0; } .dimR { right: 0; }
+.sel { position: absolute; top: 0; bottom: 0; border: 3px solid var(--yellow); border-left-width: 12px; border-right-width: 12px; border-radius: 6px; cursor: grab; }
+.handle { position: absolute; top: 0; bottom: 0; width: 18px; cursor: ew-resize; }
+.handle.l { left: -15px; } .handle.r { right: -15px; }
+.head-line { position: absolute; top: -2px; bottom: -2px; width: 3px; background: #fff; box-shadow: 0 0 4px #000; border-radius: 2px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.box { width: 14px; height: 14px; border: 1px solid var(--dim); border-radius: 3px; display: inline-grid; place-items: center; background: var(--edit); flex: none; }
+.box.on { background: var(--accent); border-color: var(--accent); }
+.box.on::after { content: ""; width: 7px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.box.part::after { content: ""; width: 8px; height: 2px; background: var(--text); }
+.label { color: var(--dim); font-size: 12px; }
+.addrow { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.addrow .btn { justify-content: center; }
+.queue { position: absolute; top: 36px; left: 0; right: 0; height: 330px; border: 1px solid var(--border); border-radius: 6px; background: var(--edit); overflow: hidden; }
+.qh, .qr { display: grid; grid-template-columns: 26px 26px 1fr 128px 84px; align-items: center; height: 28px; font-size: 12px; }
+.qh { background: var(--win-bar); color: var(--dim); font-size: 12px; border-bottom: 1px solid var(--border); }
+.qr { position: relative; cursor: pointer; }
+.qr > * { position: relative; z-index: 1; }
+.qr .fillbg { position: absolute; inset: 0; z-index: 0; }
+.qr.sel { box-shadow: inset 0 0 0 999px rgba(127,127,127,.25); }
+.cell { padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.eye { width: 18px; height: 12px; justify-self: center; cursor: pointer; color: var(--text); }
+.eye.faint { color: var(--border); }
+.eye.off { color: var(--dim); }
+.sizes { position: absolute; top: 376px; left: 0; right: 0; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+.sizes .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sizes .btn { justify-content: center; padding: 0; }
+.sizes .line2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.ed { height: 26px; border: 1px solid var(--border); border-radius: 4px; background: var(--edit); padding: 0 6px; display: inline-flex; align-items: center; min-width: 54px; color: var(--dim); }
+.bottom { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: 36% 1fr; gap: 6px; }
+.bottom .btn { height: 38px; justify-content: center; }
+.start { background: var(--green) !important; color: #fff; border-color: var(--green) !important; font-weight: 600; }
+.status { position: absolute; left: 10px; bottom: 2px; font-size: 12px; color: var(--dim); }
+.ctx { position: absolute; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; display: none; min-width: 230px; z-index: 5; }
+.ctx div { padding: 5px 12px; border-radius: 4px; display: flex; justify-content: space-between; gap: 20px; }
+.ctx div:hover { background: var(--accent-soft); }
+.ctx hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+.ptitle { font-weight: 600; margin-bottom: 10px; }
+.pline { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.pline .label { width: 110px; flex: none; }
+.fontbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.fontbtns .btn { height: 46px; flex-direction: column; gap: 2px; justify-content: center; padding: 0; font-size: 12px; }
+.ticons { display: flex; gap: 4px; }
+.ti { width: 36px; height: 26px; border: 1px solid var(--border); border-radius: 4px; display: grid; place-items: center; cursor: pointer; background: var(--panel); color: var(--text); }
+.ti.on { border: 2px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ti svg { width: 24px; height: 16px; }
+.tdemo { position: relative; height: 92px; border-radius: 6px; overflow: hidden; margin-top: 10px; background: #000; }
+.tdemo div { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 18px; letter-spacing: 1px; }
+.tdemo .a { background: linear-gradient(135deg, #3478dc, #1f4f9c); }
+.tdemo .b { background: linear-gradient(#6aa7e0 0 48%, #6b8f4e 48% 100%); }
+.tdemo .c { background: #000; opacity: 0; }
+
+/* ---------- курсор, підсвічування, бульбашка ---------- */
+.cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 20; pointer-events: none; transition: transform .9s cubic-bezier(.45,.05,.25,1); filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.ripple { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 3px solid var(--accent); z-index: 19; pointer-events: none; opacity: 0; }
+.ripple.go { animation: rip .55s ease-out; }
+@keyframes rip { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(3.2); } }
+.hl { position: absolute; z-index: 18; pointer-events: none; border: 2px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 4000px rgba(0,0,0,.28); transition: all .45s cubic-bezier(.45,.05,.25,1); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { outline: 0 solid transparent; } 50% { outline: 6px solid var(--accent-soft); } }
+.keycap { position: absolute; right: 16px; bottom: 16px; z-index: 21; background: #202024; color: #fff; border-radius: 10px; padding: 8px 16px; font-weight: 700; font-size: 18px; opacity: 0; transition: .25s; }
+.keycap.on { opacity: 1; }
+.hk { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hk td { padding: 3px 6px; border-bottom: 1px solid var(--border); }
+.hk tr.flash td { background: var(--accent-soft); }
+@media (prefers-reduced-motion: reduce) { .cursor, .hl { transition: none; } .hl { animation: none; } }
+@media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); } .caption { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>UA_OSD</h1>
+    <div class="ver">Інтерактивна інструкція</div>
+    <nav id="chapters"></nav>
+    <div class="hint">Керування: <kbd>←</kbd> <kbd>→</kbd> — крок, <kbd>Пробіл</kbd> — автоперегляд.<br>
+      У макеті вікна все можна клацати: це не відео, а діюча модель програми.</div>
+  </aside>
+  <main>
+    <div class="head"><h2 id="chTitle"></h2><span class="count" id="count"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="wrap" id="wrap">
+      <div class="stage" id="stage">
+        <div class="win" id="win">
+          <div class="titlebar">UA_OSD 0.4.19 — NFKIYVHX<span class="wb">—□✕</span></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="body">
+            <div class="work" id="work">
+              <div class="panel" id="panel"></div>
+              <div class="preview" id="preview">
+                <div class="frame"><div class="sky" id="sky"></div></div>
+                <div class="osd" id="osd"></div>
+                <div class="srtl" id="srt">Signal:4  Ch:1  Delay:22ms  Bitrate:25.0Mbps  Distance:1.2km</div>
+                <div class="grid" id="grid"></div>
+                <div class="toast" id="toast">Скріншот зроблено — AvatarG0003_01m12.4s.png</div>
+              </div>
+              <div class="row r1">
+                <button class="btn play" id="play" title="Грати / пауза (пробіл)"></button>
+                <div class="trim" id="trim">
+                  <div class="thumbs" id="thumbs"></div>
+                  <div class="dimL" id="dimL"></div><div class="dimR" id="dimR"></div>
+                  <div class="sel" id="tsel"><div class="handle l" id="hL"></div><div class="handle r" id="hR"></div></div>
+                  <div class="head-line" id="phead"></div>
+                </div>
+              </div>
+              <div class="row r2">
+                <button class="btn" id="bStart">Початок (I)</button>
+                <button class="btn" id="bEnd">Кінець (O)</button>
+                <button class="btn" id="bAll">Усе відео</button>
+                <span class="label" id="rangeLbl">0:00 – 5:00</span>
+                <span style="flex:1"></span>
+                <button class="btn" id="bShot">Скріншот</button>
+              </div>
+              <div class="row r3">
+                <span class="chk" id="cMask"><span class="box"></span>Сховати комірки</span>
+                <button class="btn" id="bShowAll">Показати всі</button>
+                <span class="chk" id="cBlur"><span class="box"></span>Розмити вшитий OSD</span>
+                <span class="chk" id="cFast"><span class="box"></span>Лише OSD (швидко)</span>
+              </div>
+            </div>
+            <div class="side" id="side">
+              <div class="addrow">
+                <button class="btn" id="bAdd">Додати файли</button>
+                <button class="btn" id="bRemove">Прибрати файли</button>
+                <button class="btn" id="bFolder">Додати папку</button>
+              </div>
+              <div class="queue" id="queue">
+                <div class="qh" id="qhead"><span class="box" id="hBox" style="justify-self:center"></span><svg class="eye" id="hEye" viewBox="0 0 18 12"></svg><span class="cell">Файл</span><span class="cell">Політ</span><span class="cell">Результат</span></div>
+                <div id="rows"></div>
+              </div>
+              <div class="sizes" id="sizes">
+                <div class="grid5" id="sizeBtns"></div>
+                <div class="line2"><span class="label">Свій, МБ</span><span class="ed">—</span><span class="label">Макс. к/с</span><span class="ed" style="flex:1">60 — найплавніше</span></div>
+              </div>
+              <div class="bottom">
+                <button class="btn" id="bShow">Показати в папці</button>
+                <button class="btn start" id="bGo">Старт</button>
+              </div>
+            </div>
+            <div class="ctx" id="ctx">
+              <div>Відкрити<span class="label">Enter</span></div><div>Показати в папці</div><div>Перерендерити</div>
+              <hr><div>Надіслати в WhatsApp</div><div>Надіслати в Signal</div><div>Копіювати файл<span class="label">Ctrl+C</span></div>
+              <hr><div>Перейменувати<span class="label">F2</span></div><div>Метадані…</div><div>Властивості</div>
+              <div>Перемістити в Кошик</div><div>Прибрати з черги<span class="label">Del</span></div>
+            </div>
+            <div class="status" id="status">Перетягніть сюди відео DVR або папку</div>
+          </div>
+        </div>
+        <div class="hl" id="hl" style="display:none"></div>
+        <div class="ripple" id="ripple"></div>
+        <svg class="cursor" id="cursor" viewBox="0 0 22 22"><path d="M3 2 L3 18 L7.5 14 L10.5 20.5 L13 19.4 L10.1 13 L16 13 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <div class="keycap" id="keycap"></div>
+      </div>
+    </div>
+    <div class="caption">
+      <div><h3 id="stTitle"></h3><p id="stText"></p><div class="try" id="stTry"></div></div>
+      <div class="nav">
+        <button id="prev">◀ Назад</button>
+        <button id="auto">▶ Автоперегляд</button>
+        <button class="primary" id="next">Далі ▶</button>
+      </div>
+    </div>
+    <div class="dots" id="dots"></div>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const W = 1120, H = 640;
+
+/* ---------------- модель програми ---------------- */
+const S = {
+  tab: -1, playing: false, t: 72, dur: 300, a: 0, b: 300, mask: false, blur: false, fast: false,
+  hidden: new Set(), size: 4, trans: [1, 2], files: [], sel: 0, running: -1,
+};
+const ICON = {
+  home: '<svg viewBox="0 0 16 16"><path d="M2 8 L8 2.5 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  plane: '<svg viewBox="0 0 16 16"><path d="M8 1.5 V14 M2 8 L8 6 L14 8 M5.5 14 H10.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  cc: '<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 9.5 H8 M9.5 9.5 H12" stroke="currentColor" stroke-width="1.4"/></svg>',
+  img: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 12 L6.5 8 L9 10.5 L11 8.5 L13.5 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+  slides: '<svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="9" height="8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="5.5" y="2" width="9" height="8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+  video: '<svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="9" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 7 L14.5 5 V11 L10.5 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+  folder: '<svg viewBox="0 0 16 16"><path d="M1.5 4 H6 L7.5 5.5 H14.5 V13 H1.5 Z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+  info: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7 V11.5 M8 4.5 V5.5" stroke="currentColor" stroke-width="1.6"/></svg>',
+};
+const TABS = [["home", ""], ["plane", "OSD"], ["cc", "SRT"], ["img", "Лого"], ["slides", "Заставки"],
+              ["video", "Кодування"], ["folder", "Вихід"], ["info", "Програма"]];
+const FILES = [
+  ["AvatarG0001.mp4", "22.11 20:59 · 5:00 · 1.0 км"], ["AvatarG0002.mp4", "22.11 21:04 · 5:00 · 977 м"],
+  ["AvatarG0003.mp4", "22.11 21:14 · 5:00 · 1.4 км"], ["AvatarG0004.mp4", "22.11 21:19 · 2:28 · 57 м"],
+];
+/* OSD на сітці 30×12: [стовпець, рядок, текст] */
+const OSDITEMS = [[1, 1, "16.3V"], [1, 2, "3.92V"], [12, 1, "12:34"], [24, 1, "SAT 14"], [24, 2, "RSSI 92"],
+                  [14, 6, "—+—"], [1, 9, "ALT 120m"], [24, 9, "SPD 45"], [12, 10, "HOME 1.2km"]];
+
+function eyeSvg(el, mode) {   /* mode: on | off | faint */
+  el.innerHTML = '<path d="M1 6 Q9 -2 17 6 Q9 14 1 6 Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/>' +
+    (mode === "off" ? '<path d="M3 11 L15 1" stroke="currentColor" stroke-width="1.8"/>' : "");
+  el.classList.toggle("off", mode === "off");
+  el.classList.toggle("faint", mode === "faint");
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = "";
+  TABS.forEach(([ic, name], i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === 0 ? " home" : "") + ((i === 0 && S.tab < 0) || i - 1 === S.tab ? " on" : "");
+    b.id = "tab" + i;
+    b.innerHTML = ICON[ic] + (name ? "<span>" + name + "</span>" : "");
+    b.onclick = () => { showTab(i === 0 || i - 1 === S.tab ? -1 : i - 1); userDid("tab" + i); };
+    $("tabs").appendChild(b);
+  });
+}
+
+function showTab(i) {
+  S.tab = i;
+  $("win").classList.toggle("settings", i >= 0);
+  renderTabs();
+  renderPanel();
+}
+
+const TI = [  /* одноколірні значки переходів */
+  '<svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 0 V16" stroke="currentColor" stroke-width="2"/></svg>',
+  '<svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="3" width="8" height="10" fill="currentColor"/><path d="M12 4 V12 M14.5 5 V11 M16.8 6 V10" stroke="currentColor" stroke-width="1.3"/></svg>',
+  '<svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 3 L2 13 L22 13 Z" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 3 L22 3 L22 13 Z" fill="currentColor"/></svg>',
+];
+const TNAMES = ["Без переходу", "Наплив", "Через чорний", "Через білий"];
+
+function renderPanel() {
+  const p = $("panel");
+  const t = S.tab;
+  const box = (on) => '<span class="box' + (on ? " on" : "") + '"></span>';
+  if (t === 0) p.innerHTML = '<div class="ptitle">OSD</div><div class="fontbtns" id="fontBtns"><button class="btn prim">Авто</button><button class="btn">Betaflight</button><button class="btn">INAV</button><button class="btn">ArduPilot</button></div>' +
+    '<div class="pline"><span class="label">Інша прошивка</span><span class="ed" id="otherFw" style="flex:1">— (KISS / FETtec, PX4…)</span></div>' +
+    '<div class="pline"><span class="label">Зсув X / Y</span><span class="ed">0</span><span class="ed">0</span></div><div class="pline"><span class="label">Масштаб</span><span class="ed" style="flex:1">100 %</span></div>' +
+    '<div class="pline"><span class="label">Затримка OSD, мс</span><span class="ed">0</span></div><div class="pline"><span class="label">Швидкість OSD</span><span class="ed">1.000</span></div>';
+  else if (t === 1) p.innerHTML = '<div class="ptitle">SRT</div><div class="pline">' + box(true) + 'Показувати SRT</div><div class="pline"><span class="label">Вирівнювання</span><span class="ed" style="flex:1">По центру</span></div><div class="pline"><span class="label">Поля</span><span class="ed" style="flex:1">час, сигнал, затримка, бітрейт, відстань</span></div>';
+  else if (t === 2) p.innerHTML = '<div class="ptitle">Лого</div><div class="pline">' + box(true) + 'Показувати лого</div><div class="pline"><span class="label">Файл</span><span class="ed" style="flex:1">logo.png</span><button class="btn">Вибрати…</button></div><div class="pline"><span class="label">Непрозорість</span><span class="ed">80 %</span></div><div class="pline"><span class="label">Накладання</span><span class="ed" style="flex:1">Звичайне</span></div><div class="label">PNG, SVG, GIF, PSD, JPG — файл можна просто перетягнути у вікно</div>';
+  else if (t === 3) {
+    p.innerHTML = '<div class="ptitle">Заставки</div>' +
+      '<div class="label">Відео на початку → <b>перехід у відео</b></div><div class="pline" style="margin-top:4px"><span class="ed" style="flex:1">intro.mp4</span><span class="ticons" id="tIn"></span></div>' +
+      '<div class="label"><b>Перехід з відео</b> → відео в кінці</div><div class="pline" style="margin-top:4px"><span class="ticons" id="tOut"></span><span class="ed" style="flex:1">outro.mp4</span></div>' +
+      '<div class="pline"><span class="label">Тривалість, с</span><span class="ed">0.5</span></div><div class="tdemo" id="tdemo"><div class="a">ІНТРО</div><div class="b"></div><div class="c"></div></div>';
+    [["tIn", 0], ["tOut", 1]].forEach(([id, k]) => {
+      TI.forEach((svg, i) => {
+        const b = document.createElement("span");
+        b.className = "ti" + (S.trans[k] === i ? " on" : "");
+        b.title = TNAMES[i];
+        b.id = id + i;
+        b.innerHTML = svg;
+        b.onclick = () => { S.trans[k] = i; renderPanel(); demoTransition(i); userDid(id + i); };
+        $(id).appendChild(b);
+      });
+    });
+    demoTransition(S.trans[0]);
+  }
+  else if (t === 4) p.innerHTML = '<div class="ptitle">Кодування</div><div class="pline"><span class="label">Пристрій</span><span class="ed" style="flex:1">Авто (відеокарта, якщо є)</span></div><div class="pline"><span class="label">Кодек</span><span class="ed" style="flex:1">H.264</span></div><div class="pline"><span class="label">Якість (CRF)</span><span class="ed">22</span></div><div class="pline"><span class="label">Роздільність</span><span class="ed" style="flex:1">як у джерела</span></div><div class="pline"><span class="label">Відео одночасно</span><span class="ed">1</span></div><div class="label">Буде використано: h264_nvenc (відеокарта)</div>';
+  else if (t === 5) p.innerHTML = '<div class="ptitle">Вихід</div><div class="pline"><span class="label">Суфікс імені</span><span class="ed" style="flex:1">_osd</span></div><div class="pline">' + box(true) + 'Розкладати по папках за датою (дд.мм.рр)</div><div class="label">Папка результатів</div><div class="pline"><span class="ed" style="flex:1">D:\\FPV\\Рендер</span><button class="btn">…</button></div><div class="label">Якщо порожньо — поруч із кожним відео</div>';
+  else if (t === 6) p.innerHTML = '<div class="ptitle">Програма</div><div class="pline"><span class="label">Мова</span><span class="ed" style="flex:1">Українська</span></div><div class="pline"><span class="label">Тема</span><span class="ed" style="flex:1">Як у системі</span></div><button class="btn prim" id="bGuide" style="width:100%;justify-content:center;margin-bottom:10px">Інструкція (у браузері) — F1</button><table class="hk" id="hkTable"></table><div class="pline" style="margin-top:10px"><button class="btn" id="bUpd">Перевірити оновлення</button>' + box(true) + '<span class="label">раз на добу</span></div>';
+  if (t === 6) {
+    const rows = [["Пробіл", "Грати / пауза"], ["I / O", "Початок / кінець відрізка"], ["F12", "Скріншот"], ["F5", "Старт / стоп"], ["M", "Сховати комірки"], ["Delete", "Прибрати з черги"]];
+    $("hkTable").innerHTML = rows.map((r) => '<tr data-k="' + r[0] + '"><td><kbd>' + r[0] + "</kbd></td><td>" + r[1] + "</td></tr>").join("");
+  }
+}
+
+let demoTimer = 0;
+function demoTransition(kind) {   /* жива демонстрація переходу заставки */
+  const d = $("tdemo");
+  if (!d) return;
+  const a = d.querySelector(".a"), b = d.querySelector(".b"), c = d.querySelector(".c");
+  cancelAnimationFrame(demoTimer);
+  c.style.background = kind === 3 ? "#fff" : "#000";
+  const t0 = performance.now();
+  const step = (now) => {
+    const u = ((now - t0) % 2600) / 2600;   /* 0..1 по колу */
+    let ao = 1, bo = 0, co = 0;
+    if (u > 0.3 && u < 0.7) {
+      const k = (u - 0.3) / 0.4;
+      if (kind === 0) { ao = k < .5 ? 1 : 0; bo = 1 - ao; }
+      else if (kind === 1) { ao = 1 - k; bo = k; }
+      else { ao = k < .5 ? 1 : 0; bo = 1 - ao; co = 1 - Math.abs(k - .5) * 2; }
+    } else if (u >= 0.7) { ao = 0; bo = 1; }
+    a.style.opacity = ao; b.style.opacity = bo; c.style.opacity = co;
+    demoTimer = requestAnimationFrame(step);
+  };
+  demoTimer = requestAnimationFrame(step);
+}
+
+function renderOSD() {
+  const o = $("osd");
+  o.innerHTML = "";
+  OSDITEMS.forEach(([c, r, txt], idx) => {
+    const s = document.createElement("span");
+    s.style.left = (c / 30 * 100) + "%";
+    s.style.top = (r / 12 * 100) + "%";
+    s.dataset.i = idx;
+    s.textContent = txt;
+    const cells = [];
+    for (let k = 0; k < Math.ceil(txt.length / 2); k++) cells.push(r * 30 + c + k);
+    s.dataset.cells = cells.join(",");
+    o.appendChild(s);
+  });
+  applyMask();
+}
+
+function applyMask() {
+  const on = !(S.files[S.sel] && S.files[S.sel].eyeOff);
+  document.querySelectorAll("#osd span").forEach((s) => {
+    const hit = on && s.dataset.cells.split(",").some((c) => S.hidden.has(+c));
+    s.classList.toggle("hid", hit && !S.blur);
+    s.classList.toggle("blur", hit && S.blur);
+  });
+  document.querySelectorAll("#grid div").forEach((d, i) => {
+    d.classList.toggle("h", S.hidden.has(i));
+    d.classList.toggle("x", S.hidden.has(i) && !S.blur);
+  });
+  setChk("cMask", S.mask); setChk("cBlur", S.blur); setChk("cFast", S.fast);
+  $("grid").classList.toggle("on", S.mask);
+  renderRows();
+}
+
+function setChk(id, on) { $(id).querySelector(".box").classList.toggle("on", on); }
+
+function buildGrid() {
+  const g = $("grid");
+  for (let i = 0; i < 360; i++) {
+    const d = document.createElement("div");
+    d.onmousedown = () => { if (S.hidden.has(i)) S.hidden.delete(i); else S.hidden.add(i); applyMask(); userDid("grid"); };
+    g.appendChild(d);
+  }
+}
+
+function renderRows() {
+  const rows = $("rows");
+  rows.innerHTML = "";
+  const anyMask = S.hidden.size > 0;
+  S.files.forEach((f, i) => {
+    const r = document.createElement("div");
+    r.className = "qr" + (i === S.sel ? " sel" : "");
+    r.id = "row" + i;
+    let bg = "";
+    if (f.state === "done") bg = f.cut ? "linear-gradient(90deg, var(--blue) 0 22%, var(--yellow) 22% 30%, var(--blue) 30% 100%)" : "var(--yellow)";
+    else if (f.state === "run") bg = "linear-gradient(90deg, var(--yellow) 0 " + f.p + "%, transparent " + f.p + "% 100%)";
+    else if (f.state === "err") bg = "var(--red)";
+    else if (f.checked) bg = "var(--pale)";
+    r.innerHTML = '<div class="fillbg" style="background:' + bg + '"></div><span class="box' + (f.checked ? " on" : "") + '" style="justify-self:center"></span><svg class="eye" viewBox="0 0 18 12"></svg>' +
+      '<span class="cell">' + f.name + '</span><span class="cell">' + f.flight + '</span><span class="cell">' + (f.res || "") + "</span>";
+    eyeSvg(r.querySelector(".eye"), !anyMask ? "faint" : (f.eyeOff ? "off" : "on"));
+    r.querySelector(".box").onclick = (e) => { e.stopPropagation(); f.checked = !f.checked; renderRows(); userDid("check"); };
+    r.querySelector(".eye").onclick = (e) => { e.stopPropagation(); if (!anyMask) return; f.eyeOff = !f.eyeOff; applyMask(); userDid("eye"); };
+    r.onclick = () => { S.sel = i; hideCtx(); renderRows(); applyMaskOnly(); userDid("row" + i); };
+    r.ondblclick = () => { f.checked = !f.checked; renderRows(); };
+    r.oncontextmenu = (e) => { e.preventDefault(); S.sel = i; renderRows(); showCtx(r); userDid("ctx"); };
+    rows.appendChild(r);
+  });
+  const n = S.files.filter((f) => f.checked).length;
+  const hb = $("hBox");
+  hb.className = "box" + (n && n === S.files.length ? " on" : n ? " part" : "");
+  eyeSvg($("hEye"), anyMask ? (S.files.some((f) => !f.eyeOff) ? "on" : "off") : "faint");
+}
+function applyMaskOnly() {
+  const on = !(S.files[S.sel] && S.files[S.sel].eyeOff);
+  document.querySelectorAll("#osd span").forEach((s) => {
+    const hit = on && s.dataset.cells.split(",").some((c) => S.hidden.has(+c));
+    s.classList.toggle("hid", hit && !S.blur);
+    s.classList.toggle("blur", hit && S.blur);
+  });
+}
+
+function showCtx(row) {
+  const c = $("ctx"), side = $("side");
+  c.style.display = "block";
+  c.style.left = (side.offsetLeft + 120) + "px";
+  c.style.top = (side.offsetTop + 36 + row.offsetTop + 34) + "px";
+}
+function hideCtx() { $("ctx").style.display = "none"; }
+
+function addFiles() {
+  if (S.files.length) return;
+  FILES.forEach((f, i) => setTimeout(() => {
+    S.files.push({ name: f[0], flight: f[1], checked: true, state: "", p: 0 });
+    renderRows();
+  }, i * 170));
+  setTimeout(() => { $("status").textContent = "Додано 4 відео (.osd і .srt знайдено поруч)"; }, 750);
+}
+
+function renderSizes() {
+  const s = $("sizeBtns");
+  s.innerHTML = "";
+  ["10 МБ", "25 МБ", "50 МБ", "100 МБ", "Full"].forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (S.size === i ? " prim" : "");
+    b.id = "size" + i;
+    b.textContent = t;
+    b.onclick = () => { S.size = i; renderSizes(); userDid("size" + i); };
+    s.appendChild(b);
+  });
+}
+
+/* ---------- перегляд, відтворення, підрізка ---------- */
+function fmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); }
+function renderTrim() {
+  const w = $("trim").clientWidth || 600;
+  const xa = S.a / S.dur * w, xb = S.b / S.dur * w;
+  $("dimL").style.width = xa + "px";
+  $("dimR").style.width = (w - xb) + "px";
+  const sel = $("tsel");
+  sel.style.left = xa + "px"; sel.style.width = Math.max(30, xb - xa) + "px";
+  $("phead").style.left = (S.t / S.dur * w - 1) + "px";
+  $("rangeLbl").textContent = fmt(S.a) + " – " + fmt(S.b);
+  $("play").innerHTML = S.playing ? '<svg viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14"/><rect x="11" y="2" width="4" height="14"/></svg>'
+                                  : '<svg viewBox="0 0 18 18"><path d="M4 2 L16 9 L4 16 Z"/></svg>';
+}
+let lastT = 0;
+function tick(now) {
+  if (S.playing) {
+    S.t += (now - lastT) / 1000;
+    if (S.t >= S.b) { S.t = S.b; S.playing = false; }
+    renderTrim();
+  }
+  lastT = now;
+  /* «політ»: горизонт хитається, цифри змінюються */
+  const roll = Math.sin(S.t * 0.9) * 9, pitch = Math.sin(S.t * 0.5) * 6;
+  $("sky").style.transform = "rotate(" + roll + "deg) translateY(" + pitch + "%)";
+  $("sky").style.opacity = S.fast ? 0 : 1;
+  $("preview").style.background = S.fast ? "#777" : "#000";
+  const spans = $("osd").children;
+  if (spans.length) {
+    spans[2].textContent = fmt(S.t).padStart(5, "0");
+    spans[6].textContent = "ALT " + Math.round(110 + 20 * Math.sin(S.t / 7)) + "m";
+    spans[7].textContent = "SPD " + Math.round(45 + 15 * Math.sin(S.t / 3));
+  }
+  requestAnimationFrame(tick);
+}
+function togglePlay() {
+  if (!S.playing && S.t >= S.b - 0.1) S.t = S.a;
+  S.playing = !S.playing;
+  renderTrim();
+}
+function dragHandle(el, which) {
+  el.onpointerdown = (e) => {
+    e.stopPropagation();
+    el.setPointerCapture(e.pointerId);
+    const r = $("trim").getBoundingClientRect();
+    el.onpointermove = (m) => {
+      const t = Math.max(0, Math.min(S.dur, (m.clientX - r.left) / r.width * S.dur));
+      if (which === "a") S.a = Math.min(t, S.b - 5); else S.b = Math.max(t, S.a + 5);
+      S.t = which === "a" ? S.a : S.b;
+      renderTrim();
+      userDid("trim");
+    };
+    el.onpointerup = () => { el.onpointermove = null; };
+  };
+}
+
+function shot() {
+  $("toast").classList.add("on");
+  setTimeout(() => $("toast").classList.remove("on"), 1800);
+}
+
+function startRender() {
+  const i = S.files.findIndex((f) => f.checked);
+  const idx = i >= 0 ? i : S.sel;
+  const f = S.files[idx];
+  if (!f || S.running >= 0) return;
+  S.running = idx;
+  f.state = "run"; f.p = 0; f.res = "підготовка…";
+  $("bGo").textContent = "Зупинити"; $("bGo").style.background = "#d64545"; $("bGo").style.borderColor = "#d64545";
+  $("status").textContent = "Рендер: " + f.name + " · кодер h264_nvenc (відеокарта) · 1080p 60 fps";
+  renderRows();
+  const iv = setInterval(() => {
+    f.p = Math.min(100, f.p + 4);
+    f.res = f.p + "% · 2.1× · ще " + Math.max(0, Math.round((100 - f.p) / 9)) + " с";
+    if (f.p >= 100) {
+      clearInterval(iv);
+      f.state = "done"; f.checked = false; f.res = S.size === 4 ? "31.4 МБ" : ["9.9 МБ", "24.6 МБ", "49.1 МБ", "98.2 МБ"][S.size];
+      S.running = -1;
+      $("bGo").textContent = "Старт"; $("bGo").style.background = ""; $("bGo").style.borderColor = "";
+      $("status").textContent = "Готово: 1 файл";
+    }
+    renderRows();
+  }, 90);
+}
+
+/* ---------------- кроки інструкції ---------------- */
+const CH = [
+  { name: "Швидкий старт", sub: "від відео до готового файлу", steps: [
+    { t: "Додайте відео", x: "Перетягніть у вікно записи DVR з окулярів або натисніть «Додати файли». Файли .osd і .srt з тим самим ім'ям програма знайде сама.", sel: "#bAdd", act: addFiles, wait: "bAdd" },
+    { t: "Черга файлів", x: "Кожне відео — рядок черги. У колонці «Політ» дата, тривалість і найбільша відстань. Позначені файли (блідо-жовті) підуть у рендер.", sel: "#queue" },
+    { t: "Перегляд з OSD", x: "Виберіть файл — ліворуч з'явиться кадр з OSD і телеметрією SRT так, як він буде в готовому відео.", sel: "#preview", act: () => { S.sel = 0; renderRows(); } },
+    { t: "Розмір файлу", x: "Full — повний розмір на відеокарті. 10 / 25 / 50 / 100 МБ — програма сама вмістить відео в ліміт, щоб надіслати в месенджер.", sel: "#sizes", tryIt: "Клацніть будь-який розмір.", wait: "size" },
+    { t: "Старт", x: "Зелена кнопка запускає рендер. Рядок стає смугою прогресу, а внизу видно, яким кодером і на чому кодується відео.", sel: "#bGo", act: startRender, key: "F5" },
+    { t: "Готово", x: "Готовий файл підсвічується жовтим, позначка знімається сама. «Показати в папці» відкриє результат у Провіднику.", sel: "#bShow" },
+  ]},
+  { name: "Черга", sub: "позначки, око, меню", steps: [
+    { t: "Позначки", x: "Прапорець або подвійний клік — вибрати файл для рендеру. Якщо нічого не позначено, «Старт» рендерить вибраний файл.", sel: "#row1", act: () => { if (!S.files.length) addFiles(); }, tryIt: "Клацніть прапорець у рядку.", wait: "check" },
+    { t: "Усі одразу", x: "Прапорець у заголовку «Файл» позначає всі файли або знімає всі позначки. Те саме — Ctrl+A.", sel: "#hBox", act: () => { S.files.forEach((f) => (f.checked = true)); renderRows(); }, key: "Ctrl+A" },
+    { t: "Кольори прапора", x: "Блідо-жовтий — позначено, жовтий — готово. Якщо файл підрізали, рядок — шкала часу: жовте оброблено, блакитне відрізано. Червоний — помилка.", sel: "#rows", act: () => { const f = S.files[2]; if (f) { f.state = "done"; f.cut = true; f.checked = false; f.res = "24.6 МБ"; } const g = S.files[3]; if (g) { g.state = "err"; g.res = "помилка"; } renderRows(); } },
+    { t: "Меню файлу", x: "Правий клік: відкрити, показати в папці, перерендерити, надіслати в WhatsApp або Signal, перейменувати (F2), «Метадані…», у Кошик.", sel: "#row0", act: () => showCtx($("row0") || $("rows")), tryIt: "Клацніть правою кнопкою по рядку.", wait: "ctx" },
+    { t: "Прибрати файли", x: "Delete або «Прибрати файли» прибирає вибраний файл, а якщо позначено кілька — усі позначені (програма спитає). Самі файли на диску лишаються.", sel: "#bRemove", act: hideCtx, key: "Delete" },
+  ]},
+  { name: "Перегляд і підрізка", sub: "грати, відрізок, скріншот", steps: [
+    { t: "Грати / пауза", x: "▶ відтворює перегляд з OSD ще до рендеру, ❚❚ — пауза. Після запуску програми перегляд на паузі.", sel: "#play", act: () => { if (!S.playing) togglePlay(); }, key: "Пробіл", tryIt: "Натисніть ▶ / ❚❚ або пробіл." },
+    { t: "Стрічка підрізки", x: "Тягніть жовті ручки, щоб лишити лише потрібний шматок польоту. Затемнене не потрапить у результат.", sel: "#trim", act: () => { S.playing = false; S.a = 66; S.b = 150; S.t = 66; renderTrim(); }, tryIt: "Потягніть жовту ручку.", wait: "trim" },
+    { t: "Початок і кінець", x: "I — початок відрізка на поточному кадрі, O — кінець, X або «Усе відео» — скасувати. Стрілки ← → крокують на 2 с, Shift — 10 с, Ctrl — 0,1 с.", sel: "#bStart", key: "I / O" },
+    { t: "Скріншот", x: "F12 або «Скріншот» зберігає кадр з OSD у PNG у повній роздільності (туди ж, куди й рендер) і копіює в буфер обміну.", sel: "#bShot", act: shot, key: "F12" },
+  ]},
+  { name: "Сховані комірки", sub: "зайве з OSD, вшитий OSD", steps: [
+    { t: "Сховати комірки", x: "Увімкніть «Сховати комірки» — над кадром з'явиться сітка. Клацніть або проведіть мишею по комірках, щоб сховати непотрібні написи OSD і SRT.", sel: "#cMask", act: () => { S.mask = true; S.hidden = new Set([31, 32, 33, 61, 62, 63]); applyMask(); }, key: "M", tryIt: "Клацніть кілька комірок сітки.", wait: "grid" },
+    { t: "Вшитий OSD", x: "Якщо OSD уже в самій картинці (аналогове відео через SDR/DVR), увімкніть «Розмити вшитий OSD» — сховані комірки розмиються на відео.", sel: "#cBlur", act: () => { S.blur = true; applyMask(); }, key: "B" },
+    { t: "Око в черзі", x: "Комірки налаштовуються раз і діють для всіх файлів. Око біля файлу вмикає їх (розплющене) або вимикає (перекреслене) для конкретного відео.", sel: "#rows", act: () => { if (S.files[1]) S.files[1].eyeOff = true; applyMask(); }, tryIt: "Клацніть око в будь-якому рядку.", wait: "eye" },
+    { t: "Лише OSD", x: "«Лише OSD (швидко)» показує OSD на сірому тлі без декодування відео — зручно на слабких ПК. На рендер не впливає.", sel: "#cFast", act: () => { S.fast = true; applyMask(); setTimeout(() => { S.fast = false; applyMask(); }, 2200); }, key: "F" },
+  ]},
+  { name: "Налаштування", sub: "вкладки угорі", steps: [
+    { t: "Вкладки", x: "Налаштування — смугою вкладок угорі. Вкладка відкриває панель ліворуч, а черга ховається, щоб перегляд лишився великим. «Головна» повертає все назад.", sel: "#tabs", act: () => { S.mask = false; S.blur = false; applyMask(); showTab(-1); } },
+    { t: "OSD", x: "Шрифт: «Авто» визначає контролер за файлом .osd; Betaflight, INAV, ArduPilot; «Інша прошивка» — KISS / FETtec, PX4, EmuFlight, Quicksilver, Rotorflight, dRehmFlight, LibrePilot / Tau Labs. Тут же зсув, масштаб і затримка.", sel: "#panel", act: () => showTab(0), tryIt: "Перемикайте вкладки вгорі." },
+    { t: "Заставки й переходи", x: "Відео на початку й у кінці склеюються з польотом в один файл. Значки в рядках — перехід: без переходу, наплив, через чорний, через білий.", sel: "#tIn", act: () => showTab(3), tryIt: "Клацніть значок — внизу панелі побачите перехід.", wait: "tIn" },
+    { t: "Кодування й вихід", x: "«Кодування» — відеокарта чи процесор, кодек, якість. «Вихід» — суфікс імені, папка результатів і розкладання по папках за датою.", sel: "#panel", act: () => showTab(4) },
+    { t: "Програма", x: "Мова, тема, гарячі клавіші, перевірка оновлень і ця інструкція (F1).", sel: "#bGuide", act: () => showTab(6), key: "F1" },
+  ]},
+  { name: "Гарячі клавіші", sub: "натисніть будь-яку", steps: [
+    { t: "Спробуйте клавіші", x: "Натисніть на клавіатурі <kbd>Пробіл</kbd>, <kbd>I</kbd>, <kbd>O</kbd>, <kbd>F12</kbd>, <kbd>M</kbd> — макет відреагує так само, як програма.", sel: "#hkTable", act: () => showTab(6) },
+    { t: "Оновлення", x: "«Перевірити оновлення» бере нові версії з GitHub. Програма завантажить архів, а запускач UA_OSD.exe замінить папку app під час наступного запуску. Налаштування зберігаються.", sel: "#bUpd", act: () => showTab(6) },
+    { t: "Усе!", x: "Повернутися до роботи — вкладка «Головна» (будиночок). Інструкцію завжди можна відкрити знову з вкладки «Програма» або клавішею F1.", sel: "#tab0", act: () => showTab(-1) },
+  ]},
+];
+const FLAT = [];
+CH.forEach((c, ci) => c.steps.forEach((s, si) => FLAT.push({ ci, si, s })));
+let cur = 0, auto = false, autoTimer = 0;
+
+function stageScale() {
+  const w = $("wrap").clientWidth;
+  const k = Math.min(1, w / W);
+  $("stage").style.transform = "scale(" + k + ")";
+  $("wrap").style.height = (H * k) + "px";
+  return k;
+}
+function rectOf(sel) {
+  const el = document.querySelector(sel);
+  if (!el) return null;
+  const k = stageScale(), sr = $("stage").getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+}
+function moveCursor(r, click) {
+  const cx = r.x + Math.min(r.w * 0.5, r.w - 8), cy = r.y + Math.min(r.h * 0.55, r.h - 6);
+  $("cursor").style.transform = "translate(" + cx + "px," + cy + "px)";
+  if (click) setTimeout(() => {
+    const rp = $("ripple");
+    rp.style.left = cx + "px"; rp.style.top = cy + "px";
+    rp.classList.remove("go"); void rp.offsetWidth; rp.classList.add("go");
+  }, 900);
+}
+function showKey(k) {
+  const kc = $("keycap");
+  if (!k) { kc.classList.remove("on"); return; }
+  kc.textContent = k;
+  kc.classList.add("on");
+}
+
+function go(n) {
+  cur = Math.max(0, Math.min(FLAT.length - 1, n));
+  const { ci, si, s } = FLAT[cur];
+  if (ci < 4 && S.tab >= 0) showTab(-1);   /* розділи про головне вікно — без панелі налаштувань */
+  hideCtx();
+  if (s.act) s.act();
+  renderTrim();
+  setTimeout(() => {   /* після змін макета — підсвітити ціль */
+    const r = rectOf(s.sel);
+    const hl = $("hl");
+    if (r) {
+      hl.style.display = "block";
+      hl.style.left = (r.x - 6) + "px"; hl.style.top = (r.y - 6) + "px";
+      hl.style.width = (r.w + 12) + "px"; hl.style.height = (r.h + 12) + "px";
+      moveCursor(r, !!s.act);
+    } else hl.style.display = "none";
+  }, 60);
+  showKey(s.key || "");
+  $("chTitle").textContent = CH[ci].name;
+  $("count").textContent = "крок " + (si + 1) + " з " + CH[ci].steps.length;
+  $("stTitle").textContent = s.t;
+  $("stText").innerHTML = s.x;
+  $("stTry").textContent = s.tryIt ? "Спробуйте: " + s.tryIt : "";
+  $("barFill").style.width = ((cur + 1) / FLAT.length * 100) + "%";
+  document.querySelectorAll(".chap").forEach((b, i) => b.classList.toggle("on", i === ci));
+  renderDots();
+  schedule();
+}
+function renderDots() {
+  const { ci } = FLAT[cur];
+  const d = $("dots");
+  d.innerHTML = "";
+  FLAT.forEach((f, i) => {
+    if (f.ci !== ci) return;
+    const b = document.createElement("button");
+    b.className = i === cur ? "on" : "";
+    b.title = f.s.t;
+    b.onclick = () => go(i);
+    d.appendChild(b);
+  });
+}
+function schedule() {
+  clearTimeout(autoTimer);
+  if (auto) autoTimer = setTimeout(() => { if (cur < FLAT.length - 1) go(cur + 1); else setAuto(false); }, 5200);
+}
+function setAuto(on) {
+  auto = on;
+  $("auto").textContent = on ? "❚❚ Пауза" : "▶ Автоперегляд";
+  schedule();
+}
+/* дія користувача в макеті: якщо крок чекав саме на неї — переходимо далі */
+function userDid(what) {
+  const s = FLAT[cur].s;
+  if (s.wait && what.startsWith(s.wait)) setTimeout(() => go(cur + 1), 900);
+}
+
+function buildChapters() {
+  CH.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "chap";
+    b.innerHTML = c.name + "<small>" + c.sub + "</small>";
+    b.onclick = () => go(FLAT.findIndex((f) => f.ci === i));
+    $("chapters").appendChild(b);
+  });
+}
+
+function flashKey(k) {
+  showKey(k);
+  setTimeout(() => showKey(FLAT[cur].s.key || ""), 900);
+  document.querySelectorAll("#hkTable tr").forEach((tr) => {
+    if (tr.dataset.k.split(" / ").includes(k) || tr.dataset.k === k) { tr.classList.add("flash"); setTimeout(() => tr.classList.remove("flash"), 700); }
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { go(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { go(cur - 1); e.preventDefault(); }
+  else if (e.key === " ") { togglePlay(); flashKey("Пробіл"); e.preventDefault(); }
+  else if (e.key === "i" || e.key === "I" || e.key === "ш" || e.key === "Ш") { S.a = Math.min(S.t, S.b - 5); renderTrim(); flashKey("I"); }
+  else if (e.key === "o" || e.key === "O" || e.key === "щ" || e.key === "Щ") { S.b = Math.max(S.t, S.a + 5); renderTrim(); flashKey("O"); }
+  else if (e.key === "F12") { shot(); flashKey("F12"); e.preventDefault(); }
+  else if (e.key === "F5") { startRender(); flashKey("F5"); e.preventDefault(); }
+  else if (e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь") { S.mask = !S.mask; applyMask(); flashKey("M"); }
+  else if (e.key === "Delete") { flashKey("Delete"); }
+});
+
+$("prev").onclick = () => go(cur - 1);
+$("next").onclick = () => go(cur + 1);
+$("auto").onclick = () => setAuto(!auto);
+$("play").onclick = () => { togglePlay(); userDid("play"); };
+$("bAdd").onclick = () => { addFiles(); userDid("bAdd"); };
+$("bFolder").onclick = addFiles;
+$("bGo").onclick = startRender;
+$("bShot").onclick = shot;
+$("bAll").onclick = () => { S.a = 0; S.b = S.dur; renderTrim(); };
+$("bStart").onclick = () => { S.a = Math.min(S.t, S.b - 5); renderTrim(); };
+$("bEnd").onclick = () => { S.b = Math.max(S.t, S.a + 5); renderTrim(); };
+$("bShowAll").onclick = () => { S.hidden.clear(); applyMask(); };
+$("bRemove").onclick = () => { S.files = S.files.filter((f) => !f.checked); S.sel = 0; renderRows(); };
+$("cMask").onclick = () => { S.mask = !S.mask; applyMask(); };
+$("cBlur").onclick = () => { S.blur = !S.blur; applyMask(); };
+$("cFast").onclick = () => { S.fast = !S.fast; applyMask(); };
+$("hBox").onclick = () => { const all = S.files.every((f) => f.checked); S.files.forEach((f) => (f.checked = !all)); renderRows(); };
+$("hEye").onclick = () => { if (!S.hidden.size) return; const anyOn = S.files.some((f) => !f.eyeOff); S.files.forEach((f) => (f.eyeOff = anyOn)); applyMask(); };
+$("trim").onpointerdown = (e) => { const r = $("trim").getBoundingClientRect(); S.t = (e.clientX - r.left) / r.width * S.dur; renderTrim(); };
+document.addEventListener("click", (e) => { if (e.target.closest("#stage") && !e.target.closest(".qr")) hideCtx(); });
+window.addEventListener("resize", () => go(cur));
+
+/* старт */
+for (let i = 0; i < 16; i++) $("thumbs").appendChild(document.createElement("i"));
+dragHandle($("hL"), "a");
+dragHandle($("hR"), "b");
+buildGrid();
+renderTabs();
+renderOSD();
+renderSizes();
+renderRows();
+buildChapters();
+stageScale();
+requestAnimationFrame((t) => { lastT = t; tick(t); });
+const startCh = Math.max(0, CH.findIndex((c) => location.hash === "#" + encodeURIComponent(c.name)));
+go(FLAT.findIndex((f) => f.ci === startCh));
+</script>
+</body>
+</html>

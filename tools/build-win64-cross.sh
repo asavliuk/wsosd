@@ -45,6 +45,7 @@ while :; do
 done
 cp "$FF/LICENSE.txt" "$APP/FFMPEG-LICENSE.txt"
 cp "$ROOT/packaging/README.txt" "$OUT/README.txt"
+mkdir -p "$APP/guide" && cp "$ROOT/docs/guide/index.html" "$APP/guide/index.html"   # інструкція (F1)
 cp "$ROOT/packaging/FONTS-LICENSE.txt" "$ROOT/packaging/self-test.bat" "$APP/"
 # тестовий набір (кліп, .osd, .srt, шрифт) — якщо задано TESTKIT_DIR
 if [ -n "${TESTKIT_DIR:-}" ] && [ -d "$TESTKIT_DIR" ]; then cp -r "$TESTKIT_DIR" "$APP/test-kit"; fi

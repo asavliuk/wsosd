@@ -754,6 +754,21 @@ static DWORD WINAPI enc_probe(LPVOID arg)
     return 0;
 }
 
+/* інтерактивна інструкція: app\guide\index.html поруч із програмою, у браузері за замовчуванням */
+void open_guide(void)
+{
+    wchar_t exe[MAX_PATH * 2], path[MAX_PATH * 2 + 64];
+    GetModuleFileNameW(NULL, exe, MAX_PATH * 2);
+    wchar_t *sl = wcsrchr(exe, L'\\');
+    if (sl) *sl = 0;
+    _snwprintf(path, MAX_PATH * 2 + 64, L"%s\\guide\\index.html", exe);
+    if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES &&
+        (INT_PTR)ShellExecuteW(g_app.hwnd, L"open", path, NULL, NULL, SW_SHOWNORMAL) > 32)
+        return;
+    /* файлу немає (зібрано без нього) — онлайн-версія */
+    ShellExecuteW(g_app.hwnd, L"open", L"https://asavliuk.github.io/wsosd/guide/", NULL, NULL, SW_SHOWNORMAL);
+}
+
 /* перелік робочих кодерів — один раз, у фоні */
 void encoders_probe_start(void)
 {
@@ -881,6 +896,7 @@ static void create_tips(void)
     SendMessageW(g_tip, TTM_SETMAXTIPWIDTH, 0, dpi_scale(420));   /* багаторядкові підказки */
     SendMessageW(g_tip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 30000);
     tip_add(ctl(ID_TAB_HOME), S_TIP_HOME);
+    tip_add(ctl(ID_GUIDE), S_TIP_GUIDE);
     {
         static const wsosd_str tn[4] = {S_TIP_TRANS_NONE, S_TIP_TRANS_DISSOLVE, S_TIP_TRANS_BLACK, S_TIP_TRANS_WHITE};
         for (int i = 0; i < 4; i++) {
@@ -1079,6 +1095,9 @@ static void on_command(HWND h, WPARAM wp, LPARAM lp)
         }
         return;
     }
+    case ID_GUIDE:
+        open_guide();
+        return;
     case ID_UPD_CHECK:
         update_check(1);
         return;
@@ -1263,6 +1282,7 @@ static int handle_hotkey(HWND h, const MSG *m)
     int ctrl = GetKeyState(VK_CONTROL) < 0, shift = GetKeyState(VK_SHIFT) < 0;
     if (GetAncestor(m->hwnd, GA_ROOT) != h) return 0;   /* вікно налаштувань, діалоги */
     if (k == VK_F12) { preview_screenshot(); return 1; }
+    if (k == VK_F1) { open_guide(); return 1; }
     if (k == VK_F5 || (ctrl && k == VK_RETURN)) { press(h, ID_START); return 1; }
     if (ctrl && k == 'O') { press(h, shift ? ID_ADD_FOLDER : ID_ADD_FILES); return 1; }
     if (ctrl && k == VK_OEM_COMMA) { setwnd_show(); return 1; }

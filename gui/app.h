@@ -51,7 +51,7 @@ enum {
     ID_LOGO_SIZE, ID_LOGO_SIZE_VAL, ID_LOGO_MARGIN, ID_LOGO_MARGIN_VAL, ID_LOGO_POS, ID_LOGO_BLEND,
 
     /* заставки (вкладка «Вихід») */
-    ID_UPD_CHECK = 1200, ID_UPD_AUTO, ID_UPD_STATUS, ID_HK_KEYS, ID_HK_DESC,   /* вкладка «Довідка» */
+    ID_UPD_CHECK = 1200, ID_UPD_AUTO, ID_UPD_STATUS, ID_HK_KEYS, ID_HK_DESC, ID_GUIDE,   /* вкладка «Довідка» */
     ID_INTRO = 1100, ID_INTRO_BROWSE, ID_INTRO_CLEAR, ID_OUTRO, ID_OUTRO_BROWSE, ID_OUTRO_CLEAR, ID_BY_DATE,
     ID_TRANS = 1110, ID_TRANS_S, ID_TRANS_OUT,
     ID_TRANS_IN0 = 1130, ID_TRANS_OUT0 = 1134,   /* значки переходів: +0 без, +1 наплив, +2 чорний, +3 білий */
@@ -294,6 +294,7 @@ void set_kind(HWND h, LONG_PTR kind);   /* CTRL_* */
 void fmt_time(double t, char *buf, size_t n, int frac);
 void layout(void);
 void set_status(const char *msg);
+void open_guide(void);                    /* win_main.c: інструкція в браузері */
 void encoders_probe_start(void);          /* win_main.c */
 void update_check(int manual);            /* win_update.c */
 void update_auto(void);
