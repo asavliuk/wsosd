@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Зведення про політ для черги: дата, тривалість, відстань, напруга. */
 #include "wsosd/wsosd.h"
 #include "platform.h"

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Перегляд одного кадру: той самий код малювання, що й у рендері, результат у RGBA. */
 #include "wsosd/wsosd.h"
 #include "platform.h"

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Тексти інтерфейсу англійською та українською (UTF-8). */
 #include "i18n.h"
 
@@ -30,6 +32,9 @@ static const char *k_str[S_COUNT][LANG_COUNT] = {
                               "Наплив — один кадр плавно перетікає в інший\n(ролик коротшає на тривалість переходу)"},
     [S_TIP_TRANS_BLACK] = {"Fade through black — fade out and fade in", "Через чорний — затемнення і плавна поява"},
     [S_TIP_TRANS_WHITE] = {"Fade through white — fade to white and fade in", "Через білий — засвітлення і плавна поява"},
+    [S_LICENSES]     = {"Licenses…", "Ліцензії…"},
+    [S_TIP_LICENSES] = {"UA_OSD is free software under GNU GPL v3 (no warranty).\nOpens the folder with the licenses of UA_OSD, FFmpeg, stb_image, NanoSVG and the OSD fonts, and FFmpeg source info.",
+                        "UA_OSD — вільна програма за ліцензією GNU GPL v3 (без гарантій).\nВідкриває папку з ліцензіями UA_OSD, FFmpeg, stb_image, NanoSVG і шрифтів OSD та відомостями про вихідний код FFmpeg."},
     [S_GUIDE]        = {"User guide (opens in the browser) — F1", "Інструкція (відкриється в браузері) — F1"},
     [S_TIP_GUIDE]    = {"Animated interactive guide: a live model of the window, step by step. Key: F1",
                         "Анімована інтерактивна інструкція: діюча модель вікна, крок за кроком. Клавіша: F1"},

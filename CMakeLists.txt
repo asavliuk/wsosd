@@ -1,5 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.16)
-project(wsosd VERSION 0.4.20 LANGUAGES C)
+project(wsosd VERSION 0.4.21 LANGUAGES C)
 
 # wsosd — програма лише для Windows x64.
 # Збирати: MSYS2 (UCRT64), Visual Studio (MSVC) або кросс-компілятором MinGW із Linux

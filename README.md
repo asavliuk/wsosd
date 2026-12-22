@@ -197,7 +197,8 @@ tools/make_test_data.py      генератор тестових відео/.osd
 - stb_image (public domain / MIT), nanosvg (zlib)
 - вбудовані шрифти OSD — msp-osd (GPL-3.0), дизайн SNEAKY_FPV
 
-Повний перелік з ліцензіями та джерелами — у [THIRD_PARTY.md](THIRD_PARTY.md).
+Повний перелік з ліцензіями та джерелами — у [THIRD_PARTY.md](THIRD_PARTY.md), тексти ліцензій — у [`licenses/`](licenses).
+У програмі: вкладка «Програма» → «Ліцензії…» (папка `app\licenses`), у консолі — `wsosd --version`.
 
 ## Ліцензія
 

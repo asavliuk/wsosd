@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Аркуш шрифту — це PNG, де символи йдуть стовпцем по 256 (або кратно);
  * додаткові стовпці («сторінки») містять символи 256..1023. */
 #include "wsosd/wsosd.h"

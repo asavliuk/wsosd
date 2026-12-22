@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Усе потрібне, щоб малювати OSD + SRT на кадрах одного вихідного розміру. */
 #ifndef WSOSD_DRAW_H
 #define WSOSD_DRAW_H

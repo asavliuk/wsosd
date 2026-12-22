@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Перегляд кадру: фоновий потік декодує й малює OSD, вікно лише показує
  * готове зображення і дає клацати по комірках сітки (маска). */
 #include "app.h"

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Кросс-компіляція під Windows x64 з Linux за допомогою MinGW-w64:
 #   cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake-mingw64.cmake \
 #         -DCMAKE_PREFIX_PATH="<ffmpeg>;<sdl2>" 

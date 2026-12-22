@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* wsosd для Windows: головне вікно (рідний Win32 API). */
 #include "app.h"
 #include "platform.h"   /* шляхи */
@@ -769,6 +771,21 @@ void open_guide(void)
     ShellExecuteW(g_app.hwnd, L"open", L"https://asavliuk.github.io/wsosd/guide/", NULL, NULL, SW_SHOWNORMAL);
 }
 
+/* ліцензії: папка app\licenses у Провіднику; якщо її немає — сторінка ліцензії на GitHub */
+void open_licenses(void)
+{
+    wchar_t exe[MAX_PATH * 2], path[MAX_PATH * 2 + 32];
+    GetModuleFileNameW(NULL, exe, MAX_PATH * 2);
+    wchar_t *sl = wcsrchr(exe, L'\\');
+    if (sl) *sl = 0;
+    _snwprintf(path, MAX_PATH * 2 + 32, L"%s\\licenses", exe);
+    DWORD a = GetFileAttributesW(path);
+    if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY) &&
+        (INT_PTR)ShellExecuteW(g_app.hwnd, L"open", path, NULL, NULL, SW_SHOWNORMAL) > 32)
+        return;
+    ShellExecuteW(g_app.hwnd, L"open", L"https://github.com/asavliuk/wsosd/blob/main/THIRD_PARTY.md", NULL, NULL, SW_SHOWNORMAL);
+}
+
 /* перелік робочих кодерів — один раз, у фоні */
 void encoders_probe_start(void)
 {
@@ -897,6 +914,7 @@ static void create_tips(void)
     SendMessageW(g_tip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 30000);
     tip_add(ctl(ID_TAB_HOME), S_TIP_HOME);
     tip_add(ctl(ID_GUIDE), S_TIP_GUIDE);
+    tip_add(ctl(ID_LICENSES), S_TIP_LICENSES);
     {
         static const wsosd_str tn[4] = {S_TIP_TRANS_NONE, S_TIP_TRANS_DISSOLVE, S_TIP_TRANS_BLACK, S_TIP_TRANS_WHITE};
         for (int i = 0; i < 4; i++) {
@@ -1095,6 +1113,9 @@ static void on_command(HWND h, WPARAM wp, LPARAM lp)
         }
         return;
     }
+    case ID_LICENSES:
+        open_licenses();
+        return;
     case ID_GUIDE:
         open_guide();
         return;

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Перетворює PNG-шрифти з fonts/builtin у C-масиви (викликається під час збірки).
 # Вхід: -DSRC=<тека зі шрифтами> -DOUT=<файл .c>
 file(GLOB pngs "${SRC}/*.png")

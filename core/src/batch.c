@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Пакетна черга: зіставляє відео DVR з їхніми файлами .osd/.srt і
  * обробляє їх у N паралельних потоках. */
 #include "wsosd/wsosd.h"

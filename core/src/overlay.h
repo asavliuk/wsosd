@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Атлас символів, підготовлений під конкретні розмір і колірний простір виходу,
  * та функції змішування, що малюють його в кадри YUV 4:2:0 або RGBA. */
 #ifndef WSOSD_OVERLAY_H

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Оновлення програми через GitHub Releases.
  *
  * 1) Перевірка: GET api.github.com/repos/<REPO>/releases/latest -> tag_name, архів «…-win64.zip».

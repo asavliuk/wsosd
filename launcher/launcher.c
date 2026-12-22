@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Запускач у корені пакета: сама програма та всі її бібліотеки лежать у
  * службовій папці app\, а зверху — лише цей файл і README. */
 #ifndef UNICODE

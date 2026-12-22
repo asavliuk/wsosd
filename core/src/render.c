@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Конвеєр рендеру: демукс/декодування -> (масштаб) -> OSD у YUV -> кодування -> мукс.
  * Усе працює всередині процесу через libav*, без pipe і без перетворення в RGB. */
 #include "wsosd/wsosd.h"

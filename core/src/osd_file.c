@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Файл .osd від Walksnail:
  *   заголовок 40 байт, перші 4 байти — ASCII-мітка польотного контролера
  *   N кадрів по 2124 байти: u32 LE час у мс + 53*20 номерів символів u16 LE */

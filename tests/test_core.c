@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Юніт-тести парсерів, розкладки та змішування (відео не потрібне). */
 #include "wsosd/wsosd.h"
 #include "overlay.h"

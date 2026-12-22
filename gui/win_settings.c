@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Права панель: мова, шрифт OSD і вкладки налаштувань. */
 #include "app.h"
 
@@ -33,7 +35,7 @@ static int panel_of(int id)
     if (id == ID_FONT_OTHER) return TAB_OSD;
     if ((id >= ID_INTRO && id <= ID_OUTRO_CLEAR) || id == ID_TRANS || id == ID_TRANS_S || id == ID_TRANS_OUT ||
         (id >= ID_TRANS_IN0 && id < ID_TRANS_OUT0 + 4)) return TAB_INTRO;
-    if ((id >= ID_UPD_CHECK && id <= ID_GUIDE) || id == ID_SET_LANG || id == ID_SET_THEME) return TAB_HELP;
+    if ((id >= ID_UPD_CHECK && id <= ID_LICENSES) || id == ID_SET_LANG || id == ID_SET_THEME) return TAB_HELP;
     return TAB_OUTPUT;
 }
 
@@ -466,8 +468,9 @@ void settings_create(void)
     y += 21 * 15 + 10;
     LABEL(TAB_HELP, S_UPD_HEAD, LX, y, 320);
     y += 26;
-    add_ctrl(TAB_HELP, WC_STATICW, S_COUNT, SS_LEFT | SS_CENTERIMAGE, 0, LX, y, 480, RH);
-    set_text_u8(g_app.ctrls[g_app.n_ctrls - 1].hwnd, WSOSD_APP_NAME " " WSOSD_VERSION_STRING " · " WSOSD_AUTHOR " · Windows x64");
+    add_ctrl(TAB_HELP, WC_STATICW, S_COUNT, SS_LEFT | SS_CENTERIMAGE, 0, LX, y, 370, RH);
+    set_text_u8(g_app.ctrls[g_app.n_ctrls - 1].hwnd, WSOSD_APP_NAME " " WSOSD_VERSION_STRING " · " WSOSD_AUTHOR " · GPL-3.0");
+    BUTTON(TAB_HELP, S_LICENSES, ID_LICENSES, LX + 380, y - 2, 110, RH + 4);   /* ліцензії свої й сторонні */
     y += 30;
     BUTTON(TAB_HELP, S_UPD_CHECK_BTN, ID_UPD_CHECK, LX, y, 200, RH + 6);
     CHECK(TAB_HELP, S_UPD_AUTO, ID_UPD_AUTO, LX + 212, y + 3, 290);

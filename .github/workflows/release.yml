@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 name: Випуск
 
 # Після кожного надсилання в main: якщо версії з CMakeLists.txt ще немає серед випусків,

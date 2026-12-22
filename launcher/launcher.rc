@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 // Ресурси запускача: та сама іконка й маніфест, що й у програми.
 #include <windows.h>
 
@@ -5,8 +7,8 @@
 1 RT_MANIFEST "../gui/wsosd.manifest"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,4,20,0
- PRODUCTVERSION 0,4,20,0
+ FILEVERSION 0,4,21,0
+ PRODUCTVERSION 0,4,21,0
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -15,11 +17,11 @@ BEGIN
     BLOCK "042204B0"
     BEGIN
       VALUE "FileDescription", "UA_OSD — запуск"
-      VALUE "FileVersion", "0.4.20"
+      VALUE "FileVersion", "0.4.21"
       VALUE "ProductName", "UA_OSD"
       VALUE "CompanyName", "NFKIYVHX"
-      VALUE "LegalCopyright", "© 2026 NFKIYVHX"
-      VALUE "ProductVersion", "0.4.20"
+      VALUE "LegalCopyright", "© 2025–2026 NFKIYVHX · GNU GPL v3"
+      VALUE "ProductVersion", "0.4.21"
       VALUE "OriginalFilename", "UA_OSD.exe"
     END
   END

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Лого поверх відео: PNG, JPG, GIF (і анімований), PSD, BMP, TGA — через stb_image,
  * SVG — через nanosvg. Прозорість зберігається. Результат — «шрифт», де кожен
  * символ є кадром лого (символ 0 порожній), тож малюється тим самим кодом, що й OSD. */

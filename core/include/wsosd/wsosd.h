@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /*
  * wsosd — накладання OSD для Walksnail Avatar HD
  * Публічний API бібліотеки-ядра.
@@ -12,8 +14,8 @@
 extern "C" {
 #endif
 
-#define WSOSD_VERSION_STRING "0.4.20"
-#define WSOSD_VERSION_STRING_W L"0.4.20"
+#define WSOSD_VERSION_STRING "0.4.21"
+#define WSOSD_VERSION_STRING_W L"0.4.21"
 #define WSOSD_APP_NAME "UA_OSD"
 #define WSOSD_AUTHOR "NFKIYVHX"
 

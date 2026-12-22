@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Телеметрія .srt від Walksnail. Текстові рядки містять пари "Ключ:Значення", напр.
  *   Signal:4 CH:7 FlightTime:0 SBat:16.7V GBat:12.5V Delay:25ms Bitrate:25.0Mbps Distance:1m
  * Порядок і набір полів залежать від версії прошивки, тож парсер шукає ключі,

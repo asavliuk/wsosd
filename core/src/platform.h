@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Тонкий шар над Win32 API: потоки, м'ютекси, файли, папки, час.
  * Усі шляхи в UTF-8; для Windows вони перетворюються в UTF-16. */
 #ifndef WSOSD_PLATFORM_H

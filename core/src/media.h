@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Демультиплексування і декодування відео DVR, за можливості апаратне.
  * Кадри завжди повертаються в оперативній пам'яті. */
 #ifndef WSOSD_MEDIA_H

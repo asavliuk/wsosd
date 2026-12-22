@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Налаштування кодера — спільне для рендеру і перевірки кодерів. */
 #ifndef WSOSD_ENC_H
 #define WSOSD_ENC_H

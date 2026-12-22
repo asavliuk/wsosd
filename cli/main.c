@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* wsosd — консольна програма. */
 #include "wsosd/wsosd.h"
 
@@ -316,7 +318,7 @@ static int real_main(int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         if (!strcmp(a, "-h") || !strcmp(a, "--help")) { usage(); return 0; }
-        if (!strcmp(a, "--version")) { printf("%s %s — %s\n", WSOSD_APP_NAME, WSOSD_VERSION_STRING, WSOSD_AUTHOR); return 0; }
+        if (!strcmp(a, "--version")) { printf("%s %s — %s\nCopyright (C) 2025-2026 %s. License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it. There is NO WARRANTY, to the extent permitted by law.\nThird-party components: FFmpeg (GPL), stb_image (MIT), NanoSVG (zlib), OSD fonts from msp-osd (GPL-3.0).\n", WSOSD_APP_NAME, WSOSD_VERSION_STRING, WSOSD_AUTHOR, WSOSD_AUTHOR); return 0; }
         if (!strcmp(a, "--info") && i + 1 < argc) {   /* метадані файлу */
             static char info[16384];
             wsosd_media_info(argv[i + 1], info, sizeof(info));

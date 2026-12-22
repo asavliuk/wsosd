@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright © 2025–2026 NFKIYVHX — UA_OSD */
 /* Мінімальний розпаковувач ZIP для оновлень: методи «без стиснення» і Deflate.
  * Deflate розпаковує zlib-декодер, який уже є в stb_image (font.c). */
 #include "wsosd/wsosd.h"

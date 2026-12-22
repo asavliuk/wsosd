@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later · Copyright © 2025–2026 NFKIYVHX — UA_OSD -->
 <html lang="uk">
 <head>
 <meta charset="utf-8">
@@ -110,6 +111,8 @@ main { padding: 20px 24px 40px; min-width: 0; }
 .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
 .logo { position: absolute; aspect-ratio: 1.6; pointer-events: none; }
 .logo svg { width: 100%; height: 100%; display: block; }
+.lic { font-size: 11px; color: var(--dim); padding: 16px 12px 8px; line-height: 1.4; }
+.lic a { color: inherit; }
 .chap.grp { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); padding: 12px 12px 4px; cursor: default; }
 .chap.grp:hover { background: none; }
 .ctx div { cursor: pointer; }
@@ -223,6 +226,7 @@ main { padding: 20px 24px 40px; min-width: 0; }
     <nav id="chapters"></nav>
     <div class="hint">Керування: <kbd>←</kbd> <kbd>→</kbd> — крок, <kbd>Пробіл</kbd> — автоперегляд.<br>
       У макеті вікна все можна клацати: це не відео, а діюча модель програми.</div>
+      <div class="lic">UA_OSD — вільна програма за ліцензією <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL v3</a>. © 2025–2026 NFKIYVHX</div>
   </aside>
   <main>
     <div class="head"><h2 id="chTitle"></h2><span class="count" id="count"></span></div>
@@ -230,7 +234,7 @@ main { padding: 20px 24px 40px; min-width: 0; }
     <div class="wrap" id="wrap">
       <div class="stage" id="stage">
         <div class="win" id="win">
-          <div class="titlebar">UA_OSD 0.4.20 — NFKIYVHX<span class="wb">—□✕</span></div>
+          <div class="titlebar">UA_OSD 0.4.21 — NFKIYVHX<span class="wb">—□✕</span></div>
           <div class="tabs" id="tabs"></div>
           <div class="body">
             <div class="work" id="work">
@@ -494,7 +498,8 @@ const PANELS = [
     { k: "head", l: "Гарячі клавіші" },
     { k: "hk", id: "hkTable", t: "Гарячі клавіші", d: "Повний список клавіш. Натисніть на клавіатурі Пробіл, I, O, X, F, M, B, F5 або F12 — макет відреагує, а рядок у таблиці підсвітиться." },
     { k: "head", l: "Оновлення" },
-    { k: "info", id: "pVer", f: () => "UA_OSD 0.4.20 · NFKIYVHX · Windows x64" },
+    { k: "info", id: "pVer", f: () => "UA_OSD 0.4.21 · NFKIYVHX · GPL-3.0" },
+    { k: "btns", id: "pLic", b: [["bLic", "Ліцензії…"]], t: "Ліцензії", d: "UA_OSD — вільна програма за ліцензією GNU GPL v3: її можна безкоштовно використовувати, змінювати й поширювати, без гарантій. «Ліцензії…» відкриває папку app\\licenses: ліцензія UA_OSD, FFmpeg (і де взяти його вихідний код), stb_image (MIT), NanoSVG (zlib), шрифти OSD з msp-osd (GPL-3.0)." },
     { k: "btns", id: "pUpd", b: [["bUpd", "Перевірити оновлення"]], t: "Перевірити оновлення", d: "Перевіряє GitHub Releases. Якщо є нова версія — покаже, що нового, завантажить архів, а запускач UA_OSD.exe замінить папку app під час наступного запуску. Налаштування зберігаються, черга — ні." },
     { k: "chk", id: "pAuto", l: "Перевіряти автоматично (раз на добу)", v: "updAuto", d: "Раз на добу, під час запуску, програма сама перевіряє, чи є нова версія." },
     { k: "info", id: "pUpdSt", f: () => S.upd || "" },
@@ -583,8 +588,9 @@ const ACT = {
   iOutroB: () => (C.outro = "outro.mp4"), iOutroX: () => (C.outro = ""),
   eChroma: () => (C.chroma = (C.chroma + 1) % CHROMA.length),
   uDirB: () => (C.outDir = C.outDir ? "" : "D:\\FPV\\Рендер"),
+  bLic: () => toast("Відкрито папку app\\licenses з усіма ліцензіями"),
   bGuide: () => toast("Інструкцію відкрито в браузері — ви саме в ній"),
-  bUpd: () => { S.upd = "Перевіряю оновлення…"; setTimeout(() => { S.upd = "У вас остання версія (0.4.20)"; if (S.tab === 6) renderPanel(); }, 1200); },
+  bUpd: () => { S.upd = "Перевіряю оновлення…"; setTimeout(() => { S.upd = "У вас остання версія (0.4.21)"; if (S.tab === 6) renderPanel(); }, 1200); },
 };
 for (let i = 0; i < 4; i++) ACT["oF" + i] = () => (C.font = i);
 for (let i = 0; i < 7; i++) ACT["sF" + i] = () => (C.srtF[i] = C.srtF[i] ? 0 : 1);
