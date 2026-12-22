@@ -116,6 +116,8 @@ Windows 10/11 x64
 Налаштування зберігаються в %APPDATA%\wsosd.
 
 ЛІЦЕНЗІЇ
+  UA_OSD — GNU GPL v3 (GPL-3.0-or-later), app\LICENSE.txt.
+  Перелік сторонніх компонентів і їхніх ліцензій — app\THIRD_PARTY.txt.
   FFmpeg — збірка BtbN (GPL), app\FFMPEG-LICENSE.txt.
   Вбудовані шрифти — з проєкту msp-osd (GPL-3.0), дизайн SNEAKY_FPV, app\FONTS-LICENSE.txt.
   SVG — nanosvg (zlib), зображення — stb_image (public domain / MIT).

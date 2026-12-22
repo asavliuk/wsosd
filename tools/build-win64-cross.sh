@@ -47,6 +47,8 @@ cp "$FF/LICENSE.txt" "$APP/FFMPEG-LICENSE.txt"
 cp "$ROOT/packaging/README.txt" "$OUT/README.txt"
 mkdir -p "$APP/guide" && cp "$ROOT/docs/guide/index.html" "$APP/guide/index.html"   # інструкція (F1)
 cp "$ROOT/packaging/FONTS-LICENSE.txt" "$ROOT/packaging/self-test.bat" "$APP/"
+cp "$ROOT/LICENSE" "$APP/LICENSE.txt"                # ліцензія UA_OSD (GPL-3.0)
+cp "$ROOT/THIRD_PARTY.md" "$APP/THIRD_PARTY.txt"     # перелік сторонніх компонентів
 # тестовий набір (кліп, .osd, .srt, шрифт) — якщо задано TESTKIT_DIR
 if [ -n "${TESTKIT_DIR:-}" ] && [ -d "$TESTKIT_DIR" ]; then cp -r "$TESTKIT_DIR" "$APP/test-kit"; fi
 echo "готово: $OUT"

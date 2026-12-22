@@ -34,6 +34,9 @@ jobs:
         run: |
           mkdir -p dist
           cp build/wsosd.exe build/wsosd-gui.exe dist/
+          cp LICENSE dist/LICENSE.txt
+          cp THIRD_PARTY.md dist/THIRD_PARTY.txt
+          cp packaging/FONTS-LICENSE.txt dist/
           for exe in dist/*.exe; do
             ldd "$exe" | grep -i ucrt64 | awk '{print $3}' | xargs -r -I{} cp -n {} dist/
           done
