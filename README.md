@@ -197,4 +197,17 @@ tools/make_test_data.py      генератор тестових відео/.osd
 - stb_image (public domain / MIT), nanosvg (zlib)
 - вбудовані шрифти OSD — msp-osd (GPL-3.0), дизайн SNEAKY_FPV
 
+Повний перелік з ліцензіями та джерелами — у [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Ліцензія
+
+Copyright © 2025–2026 NFKIYVHX
+
+UA_OSD (wsosd) — вільне програмне забезпечення: ви можете розповсюджувати та/або змінювати його
+на умовах **GNU General Public License версії 3** (GPL-3.0-or-later), опублікованої Free Software Foundation.
+Програма розповсюджується без будь-яких гарантій. Повний текст ліцензії — у файлі [LICENSE](LICENSE).
+
+Ліцензію GPL-3.0 обрано тому, що до програми вбудовуються шрифти з проєкту msp-osd (GPL-3.0),
+а готові збірки постачаються з FFmpeg у GPL-конфігурації (x264/x265).
+
 Проєкт не пов'язаний з Walksnail/Caddx.
